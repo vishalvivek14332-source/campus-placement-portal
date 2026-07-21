@@ -1,0 +1,58 @@
+### ---------- Environment & Secrets ---------- ###
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+### ---------- Python / Flask (backend) ---------- ###
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv/
+*.egg-info/
+.eggs/
+instance/
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+flask_session/
+
+# Migrations metadata is usually tracked, but local sqlite db files are not
+*.sqlite3
+*.db
+
+### ---------- Node / React (frontend) ---------- ###
+node_modules/
+dist/
+build/
+.vite/
+.turbo/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+### ---------- MySQL / DB dumps ---------- ###
+*.sql.gz
+*.dump
+
+### ---------- Editor / OS ---------- ###
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+### ---------- Misc ---------- ###
+.cache/
+coverage/
+*.tsbuildinfo
