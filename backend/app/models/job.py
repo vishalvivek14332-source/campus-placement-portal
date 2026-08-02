@@ -78,6 +78,8 @@ class Job(TimestampMixin, SoftDeleteMixin, db.Model):
     eligible_departments = db.Column(db.Text, nullable=True)
     # Comma-separated degrees e.g. "B.Tech,B.E"
     eligible_degrees = db.Column(db.String(255), nullable=True)
+    # Comma-separated required skills e.g. "Python,Flask,SQL"
+    required_skills = db.Column(db.Text, nullable=True)
 
     # ------------------------------------------------------------------ #
     # Dates & Slots                                                        #
@@ -158,6 +160,17 @@ class Job(TimestampMixin, SoftDeleteMixin, db.Model):
     def eligible_degrees_list(self, value: list[str]) -> None:
         self.eligible_degrees = ",".join(v.strip() for v in value)
 
+    @property
+    def required_skills_list(self) -> list:
+        if not self.required_skills:
+            return []
+        return [s.strip() for s in self.required_skills.split(",") if s.strip()]
+
+    @required_skills_list.setter
+    def required_skills_list(self, value: list) -> None:
+        self.required_skills = ",".join(v.strip() for v in value) if value else None
+
+
     # ------------------------------------------------------------------ #
     # Eligibility Check Helper                                             #
     # ------------------------------------------------------------------ #
@@ -228,6 +241,7 @@ class Job(TimestampMixin, SoftDeleteMixin, db.Model):
             "eligible_batches": self.eligible_batches_list,
             "eligible_departments": self.eligible_departments_list,
             "eligible_degrees": self.eligible_degrees_list,
+            "required_skills": self.required_skills_list,
             "application_deadline": (
                 self.application_deadline.isoformat()
                 if self.application_deadline else None

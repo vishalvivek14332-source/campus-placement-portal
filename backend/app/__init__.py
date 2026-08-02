@@ -54,18 +54,18 @@ def _init_extensions(app):
 def _register_blueprints(app):
     from app.routes.auth_routes import auth_bp
     from app.routes.student_routes import student_bp
-    app.register_blueprint(auth_bp,    url_prefix="/api/auth")
-    app.register_blueprint(student_bp, url_prefix="/api/students")
-
-    # Future blueprints:
-    # from app.routes.company_routes import company_bp
-    # from app.routes.job_routes import job_bp
-    # from app.routes.application_routes import application_bp
-    # from app.routes.interview_routes import interview_bp
-    # app.register_blueprint(company_bp,     url_prefix="/api/companies")
-    # app.register_blueprint(job_bp,         url_prefix="/api/jobs")
-    # app.register_blueprint(application_bp, url_prefix="/api/applications")
-    # app.register_blueprint(interview_bp,   url_prefix="/api/interviews")
+    from app.routes.company_routes import company_bp
+    from app.routes.job_routes import job_bp
+    from app.routes.application_routes import application_bp
+    from app.routes.interview_routes import interview_bp
+    from app.routes.notification_routes import notification_bp
+    app.register_blueprint(auth_bp,        url_prefix="/api/auth")
+    app.register_blueprint(student_bp,     url_prefix="/api/students")
+    app.register_blueprint(company_bp,     url_prefix="/api/companies")
+    app.register_blueprint(job_bp,         url_prefix="/api/jobs")
+    app.register_blueprint(application_bp, url_prefix="/api/applications")
+    app.register_blueprint(interview_bp,   url_prefix="/api/interviews")
+    app.register_blueprint(notification_bp, url_prefix="/api/notifications")
 
 
 def _register_error_handlers(app):

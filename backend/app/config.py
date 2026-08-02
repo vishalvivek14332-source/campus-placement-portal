@@ -85,7 +85,7 @@ class TestingConfig(BaseConfig):
     # Isolated in-memory-ish DB for tests; override DATABASE_URL in CI if needed
     SQLALCHEMY_DATABASE_URI = os.getenv(
         "TEST_DATABASE_URL",
-        "mysql+pymysql://placement_user:change-this-password@localhost:3306/campus_placement_test_db",
+        "sqlite:///:memory:",
     )
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=5)
 
