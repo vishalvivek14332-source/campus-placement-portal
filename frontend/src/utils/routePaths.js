@@ -24,7 +24,9 @@ export const ROUTE_PATHS = Object.freeze({
 
   // ---- Jobs ----
   JOBS: "/jobs",
+  JOB_CREATE: "/jobs/create",
   JOB_DETAIL: "/jobs/:jobId",
+  JOB_EDIT: "/jobs/:jobId/edit",
 
   // ---- Applications ----
   APPLICATIONS: "/applications",
@@ -32,7 +34,9 @@ export const ROUTE_PATHS = Object.freeze({
 
   // ---- Interviews ----
   INTERVIEWS: "/interviews",
+  INTERVIEW_SCHEDULE: "/interviews/schedule",
   INTERVIEW_DETAIL: "/interviews/:interviewId",
+  INTERVIEW_EDIT: "/interviews/:interviewId/edit",
 
   // ---- Notifications ----
   NOTIFICATIONS: "/notifications",
