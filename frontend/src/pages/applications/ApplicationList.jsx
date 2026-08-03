@@ -8,6 +8,10 @@ import ApplicationFilters from "../../components/applications/ApplicationFilters
 import ApplicationCard from "../../components/applications/ApplicationCard";
 import ApplicationTable from "../../components/applications/ApplicationTable";
 import ApplicationStatistics from "../../components/applications/ApplicationStatistics";
+import Alert from "../../components/ui/Alert";
+import Spinner from "../../components/ui/Spinner";
+import EmptyState from "../../components/ui/EmptyState";
+import Pagination from "../../components/ui/Pagination";
 
 function extractErrorMessage(err, fallback) {
   return (
@@ -157,11 +161,7 @@ export default function ApplicationList() {
         {isCompany ? "Applicants" : isAdmin ? "Applications" : "My Applications"}
       </h1>
 
-      {isAdmin && (
-        <p className="rounded-md bg-yellow-50 border border-yellow-200 px-4 py-3 text-sm text-yellow-800">
-          {error}
-        </p>
-      )}
+      {isAdmin && <Alert variant="warning">{error}</Alert>}
 
       {!isAdmin && (
         <>
@@ -183,12 +183,12 @@ export default function ApplicationList() {
             onSortChange={handleSortChange}
           />
 
-          {isLoading && <p className="text-sm text-gray-400">Loading applications…</p>}
-          {!isLoading && error && (
-            <p className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-              {error}
-            </p>
+          {isLoading && (
+            <div className="flex justify-center py-8">
+              <Spinner />
+            </div>
           )}
+          {!isLoading && error && <Alert variant="error">{error}</Alert>}
 
           {!isLoading && !error && isCompany && (
             <ApplicationTable
@@ -204,34 +204,17 @@ export default function ApplicationList() {
 
           {!isLoading && !error && !isCompany && (
             <>
-              {applications.length === 0 && (
-                <p className="text-sm text-gray-400">You haven&apos;t applied to any jobs yet.</p>
+              {applications.length === 0 ? (
+                <EmptyState title="You haven't applied to any jobs yet." />
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {applications.map((application) => (
+                    <ApplicationCard key={application.id} application={application} />
+                  ))}
+                </div>
               )}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {applications.map((application) => (
-                  <ApplicationCard key={application.id} application={application} />
-                ))}
-              </div>
-              <div className="flex items-center justify-center gap-4 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page <= 1}
-                  className="rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Previous
-                </button>
-                <span className="text-sm text-gray-500">
-                  Page {page} of {pages}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setPage((p) => Math.min(pages, p + 1))}
-                  disabled={page >= pages}
-                  className="rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Next
-                </button>
+              <div className="pt-2">
+                <Pagination page={page} totalPages={pages} onPageChange={setPage} />
               </div>
             </>
           )}

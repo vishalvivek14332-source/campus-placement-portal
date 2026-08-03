@@ -1,3 +1,6 @@
+import Card from "../ui/Card";
+import Badge from "../ui/Badge";
+
 /**
  * CompanyInfoCard — read-only summary of the company's profile.
  *
@@ -16,21 +19,15 @@ export default function CompanyInfoCard({ company }) {
   if (!company) return null;
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+    <Card>
       <div className="flex items-start justify-between">
         <div>
           <h2 className="text-lg font-semibold text-gray-900">{company.name ?? "—"}</h2>
           <p className="mt-1 text-sm text-gray-500">{company.industry ?? "Industry not set"}</p>
         </div>
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-medium ${
-            company.is_verified
-              ? "bg-green-50 text-green-700"
-              : "bg-yellow-50 text-yellow-700"
-          }`}
-        >
+        <Badge variant={company.is_verified ? "success" : "warning"}>
           {company.is_verified ? "Verified" : "Pending Verification"}
-        </span>
+        </Badge>
       </div>
 
       {company.description && (
@@ -71,6 +68,6 @@ export default function CompanyInfoCard({ company }) {
           </dd>
         </div>
       </dl>
-    </section>
+    </Card>
   );
 }

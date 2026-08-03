@@ -4,6 +4,11 @@ import * as studentService from "../../services/studentService";
 import * as applicationService from "../../services/applicationService";
 import * as interviewService from "../../services/interviewService";
 import * as notificationService from "../../services/notificationService";
+import Card from "../ui/Card";
+import Badge from "../ui/Badge";
+import Skeleton from "../ui/Skeleton";
+import Alert from "../ui/Alert";
+import EmptyState from "../ui/EmptyState";
 
 function extractErrorMessage(err, fallback) {
   return (
@@ -14,32 +19,27 @@ function extractErrorMessage(err, fallback) {
   );
 }
 
-const cardClass = "rounded-lg border border-gray-200 bg-white p-5 shadow-sm";
-
-function StatCard({ label, value }) {
+function StatCard({ label, value, isLoading }) {
   return (
-    <div className={cardClass}>
+    <Card>
       <p className="text-sm font-medium text-gray-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold text-gray-900">{value}</p>
-    </div>
+      {isLoading ? (
+        <Skeleton variant="text" lines={1} className="mt-2 w-16" />
+      ) : (
+        <p className="mt-1 text-2xl font-semibold text-gray-900">{value}</p>
+      )}
+    </Card>
   );
 }
 
 function SectionCard({ title, isLoading, error, isEmpty, emptyMessage, children }) {
   return (
-    <section className={cardClass}>
-      <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-      <div className="mt-3">
-        {isLoading && <p className="text-sm text-gray-400">Loading…</p>}
-        {!isLoading && error && (
-          <p className="text-sm text-red-600">{error}</p>
-        )}
-        {!isLoading && !error && isEmpty && (
-          <p className="text-sm text-gray-400">{emptyMessage}</p>
-        )}
-        {!isLoading && !error && !isEmpty && children}
-      </div>
-    </section>
+    <Card title={title}>
+      {isLoading && <Skeleton variant="text" lines={3} />}
+      {!isLoading && error && <Alert variant="error">{error}</Alert>}
+      {!isLoading && !error && isEmpty && <EmptyState title={emptyMessage} />}
+      {!isLoading && !error && !isEmpty && children}
+    </Card>
   );
 }
 
@@ -75,7 +75,11 @@ export default function StudentDashboard() {
     studentService
       .getMyProfile()
       .then(({ data }) => {
-        if (!cancelled) setProfile(data?.data ?? null);
+        if (!cancelled) {
+          const raw = data?.data ?? {};
+          const merged = raw.student ? { ...raw.user, ...raw.student } : raw;
+          setProfile(merged);
+        }
       })
       .catch((err) => {
         if (!cancelled) {
@@ -151,14 +155,11 @@ export default function StudentDashboard() {
   return (
     <div className="space-y-6">
       {/* ---- Profile summary ---- */}
-      <section className={cardClass}>
-        <h2 className="text-lg font-semibold text-gray-900">Profile Summary</h2>
-        {profileState.isLoading && <p className="mt-2 text-sm text-gray-400">Loading…</p>}
-        {!profileState.isLoading && profileState.error && (
-          <p className="mt-2 text-sm text-red-600">{profileState.error}</p>
-        )}
+      <Card title="Profile Summary">
+        {profileState.isLoading && <Skeleton variant="text" lines={3} />}
+        {!profileState.isLoading && profileState.error && <Alert variant="error">{profileState.error}</Alert>}
         {!profileState.isLoading && !profileState.error && profile && (
-          <div className="mt-2 text-sm text-gray-600">
+          <div className="text-sm text-gray-600">
             <p className="text-base font-medium text-gray-900">
               {profile.first_name} {profile.last_name}
             </p>
@@ -166,22 +167,17 @@ export default function StudentDashboard() {
             <p>Register No: {profile.roll_number ?? "—"}</p>
           </div>
         )}
-      </section>
+      </Card>
 
       {/* ---- Stat cards ---- */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <StatCard label="CGPA" value={profileState.isLoading ? "…" : profile?.cgpa ?? "—"} />
-        <StatCard
-          label="Department"
-          value={profileState.isLoading ? "…" : profile?.department ?? "—"}
-        />
-        <StatCard
-          label="Batch"
-          value={profileState.isLoading ? "…" : profile?.batch_year ?? "—"}
-        />
+        <StatCard label="CGPA" value={profile?.cgpa ?? "—"} isLoading={profileState.isLoading} />
+        <StatCard label="Department" value={profile?.department ?? "—"} isLoading={profileState.isLoading} />
+        <StatCard label="Batch" value={profile?.batch_year ?? "—"} isLoading={profileState.isLoading} />
         <StatCard
           label="Placement Status"
-          value={applicationsState.isLoading ? "…" : isPlaced ? "Placed" : "Seeking"}
+          value={isPlaced ? "Placed" : "Seeking"}
+          isLoading={applicationsState.isLoading}
         />
       </div>
 
@@ -197,9 +193,7 @@ export default function StudentDashboard() {
           {applications.map((app) => (
             <li key={app.id} className="flex items-center justify-between py-2 text-sm">
               <span className="text-gray-700">{app.job?.title ?? `Application #${app.id}`}</span>
-              <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
-                {app.status}
-              </span>
+              <Badge variant="secondary">{app.status}</Badge>
             </li>
           ))}
         </ul>

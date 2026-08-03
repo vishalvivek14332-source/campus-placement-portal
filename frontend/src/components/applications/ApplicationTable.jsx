@@ -1,18 +1,22 @@
 import { Link } from "react-router-dom";
 
+import Badge from "../ui/Badge";
+import EmptyState from "../ui/EmptyState";
+import Pagination from "../ui/Pagination";
+
 const SORTABLE_COLUMNS = [
   { key: "newest", label: "Applied" },
   { key: "status", label: "Status" },
   { key: "company", label: "Company" },
 ];
 
-const STATUS_STYLES = {
-  applied: "bg-gray-100 text-gray-600",
-  under_review: "bg-blue-50 text-blue-700",
-  shortlisted: "bg-indigo-50 text-indigo-700",
-  interview_scheduled: "bg-purple-50 text-purple-700",
-  selected: "bg-green-50 text-green-700",
-  rejected: "bg-red-50 text-red-700",
+const STATUS_VARIANTS = {
+  applied: "secondary",
+  under_review: "info",
+  shortlisted: "info",
+  interview_scheduled: "warning",
+  selected: "success",
+  rejected: "danger",
 };
 
 function formatStatusLabel(status) {
@@ -80,8 +84,8 @@ export default function ApplicationTable({
         <tbody className="divide-y divide-gray-100">
           {applications.length === 0 && (
             <tr>
-              <td colSpan={showCompanyColumn ? 6 : 5} className="px-4 py-6 text-center text-sm text-gray-400">
-                No applications found.
+              <td colSpan={showCompanyColumn ? 6 : 5} className="px-4 py-6">
+                <EmptyState title="No applications found." />
               </td>
             </tr>
           )}
@@ -97,13 +101,9 @@ export default function ApplicationTable({
                 <td className="px-4 py-3 text-gray-600">{application.job?.company?.name ?? "—"}</td>
               )}
               <td className="px-4 py-3">
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                    STATUS_STYLES[application.status] ?? "bg-gray-100 text-gray-600"
-                  }`}
-                >
+                <Badge variant={STATUS_VARIANTS[application.status] ?? "secondary"}>
                   {formatStatusLabel(application.status)}
-                </span>
+                </Badge>
               </td>
               <td className="px-4 py-3 text-right">
                 <Link to={`/applications/${application.id}`} className="text-indigo-600 hover:text-indigo-500">
@@ -115,26 +115,8 @@ export default function ApplicationTable({
         </tbody>
       </table>
 
-      <div className="flex items-center justify-between border-t border-gray-200 px-4 py-3 text-sm">
-        <button
-          type="button"
-          onClick={() => onPageChange?.(Math.max(1, page - 1))}
-          disabled={page <= 1}
-          className="rounded-md border border-gray-300 px-3 py-1 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Previous
-        </button>
-        <span className="text-gray-500">
-          Page {page} of {pages}
-        </span>
-        <button
-          type="button"
-          onClick={() => onPageChange?.(Math.min(pages, page + 1))}
-          disabled={page >= pages}
-          className="rounded-md border border-gray-300 px-3 py-1 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Next
-        </button>
+      <div className="border-t border-gray-200 px-4 py-3">
+        <Pagination page={page} totalPages={pages} onPageChange={onPageChange} />
       </div>
     </section>
   );

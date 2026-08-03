@@ -1,6 +1,9 @@
 import { useState } from "react";
 
 import * as studentService from "../../services/studentService";
+import Card from "../ui/Card";
+import Button from "../ui/Button";
+import Alert from "../ui/Alert";
 
 function extractErrorMessage(err, fallback) {
   return (
@@ -56,33 +59,20 @@ export default function ResumeCard({ resumeUrl = null, onUploaded }) {
   };
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-semibold text-gray-900">Resume</h2>
-      <p className="mt-1 text-sm text-gray-500">
-        Upload a PDF resume for recruiters to view alongside your applications.
-      </p>
-
+    <Card title="Resume" subtitle="Upload a PDF resume for recruiters to view alongside your applications.">
       {resumeUrl && (
         <a
           href={resumeUrl}
           target="_blank"
           rel="noreferrer"
-          className="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-500"
+          className="inline-block text-sm font-medium text-indigo-600 hover:text-indigo-500"
         >
           View current resume
         </a>
       )}
 
-      {error && (
-        <div className="mt-3 rounded-md bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-      {success && (
-        <div className="mt-3 rounded-md bg-green-50 border border-green-200 px-4 py-2 text-sm text-green-700">
-          Resume uploaded successfully.
-        </div>
-      )}
+      {error && <Alert variant="error" className="mt-3">{error}</Alert>}
+      {success && <Alert variant="success" className="mt-3">Resume uploaded successfully.</Alert>}
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <input
@@ -93,18 +83,10 @@ export default function ResumeCard({ resumeUrl = null, onUploaded }) {
                      file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-medium
                      file:text-indigo-700 hover:file:bg-indigo-100"
         />
-        <button
-          type="button"
-          onClick={handleUpload}
-          disabled={!file || isUploading}
-          className="shrink-0 rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white
-                     shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2
-                     focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed
-                     disabled:opacity-60"
-        >
+        <Button type="button" onClick={handleUpload} disabled={!file} isLoading={isUploading} className="shrink-0">
           {isUploading ? "Uploading…" : "Upload"}
-        </button>
+        </Button>
       </div>
-    </section>
+    </Card>
   );
 }

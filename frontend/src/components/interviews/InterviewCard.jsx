@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
 
-const STATUS_STYLES = {
-  scheduled: "bg-indigo-50 text-indigo-700",
-  completed: "bg-green-50 text-green-700",
-  cancelled: "bg-red-50 text-red-700",
-  no_show: "bg-gray-100 text-gray-600",
+import Badge from "../ui/Badge";
+
+const STATUS_VARIANTS = {
+  scheduled: "info",
+  completed: "success",
+  cancelled: "danger",
+  no_show: "secondary",
 };
 
 function formatLabel(value) {
@@ -37,13 +39,9 @@ export default function InterviewCard({ interview }) {
             {interview.round_name ? ` — ${interview.round_name}` : ""}
           </p>
         </div>
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-            STATUS_STYLES[interview.status] ?? "bg-gray-100 text-gray-600"
-          }`}
-        >
+        <Badge variant={STATUS_VARIANTS[interview.status] ?? "secondary"} className="shrink-0">
           {formatLabel(interview.status)}
-        </span>
+        </Badge>
       </div>
 
       <dl className="mt-3 grid grid-cols-2 gap-2 text-sm text-gray-600">

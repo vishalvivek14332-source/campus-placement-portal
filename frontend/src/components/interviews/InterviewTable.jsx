@@ -1,16 +1,20 @@
 import { Link } from "react-router-dom";
 
+import Badge from "../ui/Badge";
+import EmptyState from "../ui/EmptyState";
+import Pagination from "../ui/Pagination";
+
 const SORTABLE_COLUMNS = [
   { key: "newest", label: "Posted" },
   { key: "upcoming", label: "Scheduled At" },
   { key: "completed", label: "Completed" },
 ];
 
-const STATUS_STYLES = {
-  scheduled: "bg-indigo-50 text-indigo-700",
-  completed: "bg-green-50 text-green-700",
-  cancelled: "bg-red-50 text-red-700",
-  no_show: "bg-gray-100 text-gray-600",
+const STATUS_VARIANTS = {
+  scheduled: "info",
+  completed: "success",
+  cancelled: "danger",
+  no_show: "secondary",
 };
 
 function formatLabel(value) {
@@ -69,8 +73,8 @@ export default function InterviewTable({
         <tbody className="divide-y divide-gray-100">
           {interviews.length === 0 && (
             <tr>
-              <td colSpan={showStudentColumn ? 7 : 6} className="px-4 py-6 text-center text-sm text-gray-400">
-                No interviews found.
+              <td colSpan={showStudentColumn ? 7 : 6} className="px-4 py-6">
+                <EmptyState title="No interviews found." />
               </td>
             </tr>
           )}
@@ -98,13 +102,9 @@ export default function InterviewTable({
                 {interview.completed_at ? new Date(interview.completed_at).toLocaleString() : "—"}
               </td>
               <td className="px-4 py-3">
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                    STATUS_STYLES[interview.status] ?? "bg-gray-100 text-gray-600"
-                  }`}
-                >
+                <Badge variant={STATUS_VARIANTS[interview.status] ?? "secondary"}>
                   {formatLabel(interview.status)}
-                </span>
+                </Badge>
               </td>
               <td className="px-4 py-3 text-right">
                 <Link to={`/interviews/${interview.id}`} className="text-indigo-600 hover:text-indigo-500">
@@ -116,26 +116,8 @@ export default function InterviewTable({
         </tbody>
       </table>
 
-      <div className="flex items-center justify-between border-t border-gray-200 px-4 py-3 text-sm">
-        <button
-          type="button"
-          onClick={() => onPageChange?.(Math.max(1, page - 1))}
-          disabled={page <= 1}
-          className="rounded-md border border-gray-300 px-3 py-1 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Previous
-        </button>
-        <span className="text-gray-500">
-          Page {page} of {pages}
-        </span>
-        <button
-          type="button"
-          onClick={() => onPageChange?.(Math.min(pages, page + 1))}
-          disabled={page >= pages}
-          className="rounded-md border border-gray-300 px-3 py-1 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Next
-        </button>
+      <div className="border-t border-gray-200 px-4 py-3">
+        <Pagination page={page} totalPages={pages} onPageChange={onPageChange} />
       </div>
     </section>
   );

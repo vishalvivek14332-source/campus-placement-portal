@@ -3,6 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import * as interviewService from "../../services/interviewService";
 import InterviewForm from "../../components/interviews/InterviewForm";
+import Spinner from "../../components/ui/Spinner";
+import Alert from "../../components/ui/Alert";
 
 function extractErrorMessage(err, fallback) {
   return (
@@ -71,11 +73,13 @@ export default function EditInterview() {
     <div className="mx-auto max-w-3xl px-4 py-8">
       <h1 className="mb-6 text-2xl font-semibold text-gray-900">Edit Interview</h1>
 
-      {isLoading && <p className="text-sm text-gray-400">Loading interview…</p>}
-
-      {!isLoading && loadError && (
-        <p className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">{loadError}</p>
+      {isLoading && (
+        <div className="flex justify-center py-8">
+          <Spinner />
+        </div>
       )}
+
+      {!isLoading && loadError && <Alert variant="error">{loadError}</Alert>}
 
       {!isLoading && !loadError && interview && (
         <InterviewForm

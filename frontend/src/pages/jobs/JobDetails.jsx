@@ -8,6 +8,11 @@ import * as applicationService from "../../services/applicationService";
 import * as companyService from "../../services/companyService";
 
 import JobDetailsCard from "../../components/jobs/JobDetailsCard";
+import Card from "../../components/ui/Card";
+import Button from "../../components/ui/Button";
+import Badge from "../../components/ui/Badge";
+import Spinner from "../../components/ui/Spinner";
+import Alert from "../../components/ui/Alert";
 
 function extractErrorMessage(err, fallback) {
   return (
@@ -135,14 +140,18 @@ export default function JobDetails() {
   };
 
   if (isLoading) {
-    return <p className="mx-auto max-w-3xl px-4 py-8 text-sm text-gray-400">Loading job…</p>;
+    return (
+      <div className="mx-auto flex max-w-3xl justify-center px-4 py-8">
+        <Spinner />
+      </div>
+    );
   }
 
   if (error) {
     return (
-      <p className="mx-auto max-w-3xl rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-        {error}
-      </p>
+      <div className="mx-auto max-w-3xl px-4 py-8">
+        <Alert variant="error">{error}</Alert>
+      </div>
     );
   }
 
@@ -151,70 +160,46 @@ export default function JobDetails() {
       <JobDetailsCard job={job} />
 
       {role === ROLES.STUDENT && (
-        <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-          {applyError && <p className="mb-3 text-sm text-red-600">{applyError}</p>}
+        <Card>
+          {applyError && <Alert variant="error" className="mb-3">{applyError}</Alert>}
           {application ? (
             <div>
               <p className="text-sm font-medium text-gray-700">Your application status</p>
-              <span className="mt-1 inline-block rounded-full bg-indigo-50 px-3 py-1 text-sm font-medium text-indigo-700">
+              <Badge variant="info" className="mt-1">
                 {application.status}
-              </span>
+              </Badge>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={handleApply}
-              disabled={isApplying || job?.status !== "open"}
-              className="rounded-md bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm
-                         hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500
-                         focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-            >
+            <Button onClick={handleApply} isLoading={isApplying} disabled={job?.status !== "open"}>
               {isApplying ? "Applying…" : "Apply"}
-            </button>
+            </Button>
           )}
-        </section>
+        </Card>
       )}
 
       {role === ROLES.COMPANY && ownsJob && (
-        <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-          {statusError && <p className="mb-3 text-sm text-red-600">{statusError}</p>}
+        <Card>
+          {statusError && <Alert variant="error" className="mb-3">{statusError}</Alert>}
           <div className="flex gap-3">
-            <Link
-              to={`/jobs/${jobId}/edit`}
-              className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              Edit
+            <Link to={`/jobs/${jobId}/edit`}>
+              <Button variant="outline">Edit</Button>
             </Link>
             {job?.status === "open" ? (
-              <button
-                type="button"
-                onClick={() => handleStatusChange("closed")}
-                disabled={isUpdatingStatus}
-                className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-60"
-              >
+              <Button variant="danger" onClick={() => handleStatusChange("closed")} isLoading={isUpdatingStatus}>
                 {isUpdatingStatus ? "Updating…" : "Close Job"}
-              </button>
+              </Button>
             ) : (
-              <button
-                type="button"
-                onClick={() => handleStatusChange("open")}
-                disabled={isUpdatingStatus}
-                className="rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-60"
-              >
+              <Button variant="success" onClick={() => handleStatusChange("open")} isLoading={isUpdatingStatus}>
                 {isUpdatingStatus ? "Updating…" : "Reopen Job"}
-              </button>
+              </Button>
             )}
           </div>
-        </section>
+        </Card>
       )}
 
-      <button
-        type="button"
-        onClick={() => navigate(-1)}
-        className="text-sm text-indigo-600 hover:text-indigo-500"
-      >
+      <Button variant="ghost" onClick={() => navigate(-1)}>
         ← Back
-      </button>
+      </Button>
     </div>
   );
 }

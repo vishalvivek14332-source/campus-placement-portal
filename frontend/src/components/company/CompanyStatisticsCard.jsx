@@ -1,3 +1,7 @@
+import Card from "../ui/Card";
+import Badge from "../ui/Badge";
+import Skeleton from "../ui/Skeleton";
+
 /**
  * CompanyStatisticsCard — key stat tiles for the company dashboard:
  * active jobs, closed jobs, total applicants, upcoming interviews,
@@ -27,34 +31,30 @@ export default function CompanyStatisticsCard({
   ];
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900">Statistics</h2>
-        {isLoading ? (
-          <span className="h-5 w-24 animate-pulse rounded-full bg-gray-200" />
+    <Card
+      title="Statistics"
+      actions={
+        isLoading ? (
+          <Skeleton variant="text" lines={1} className="w-24" />
         ) : (
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
-              isVerified ? "bg-green-50 text-green-700" : "bg-yellow-50 text-yellow-700"
-            }`}
-          >
+          <Badge variant={isVerified ? "success" : "warning"}>
             {isVerified ? "Verified" : "Pending Verification"}
-          </span>
-        )}
-      </div>
-
-      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          </Badge>
+        )
+      }
+    >
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {tiles.map((tile) => (
           <div key={tile.label} className="rounded-md bg-gray-50 p-4">
             <p className="text-sm font-medium text-gray-500">{tile.label}</p>
             {isLoading ? (
-              <span className="mt-2 block h-7 w-12 animate-pulse rounded bg-gray-200" />
+              <Skeleton variant="text" lines={1} className="mt-2 w-12" />
             ) : (
               <p className="mt-1 text-2xl font-semibold text-gray-900">{tile.value}</p>
             )}
           </div>
         ))}
       </div>
-    </section>
+    </Card>
   );
 }

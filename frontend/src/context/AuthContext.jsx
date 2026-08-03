@@ -28,7 +28,8 @@ export function AuthProvider({ children }) {
     authService
       .getCurrentUser()
       .then(({ data }) => {
-        const currentUser = data?.data ?? null;
+        const payload = data?.data;
+        const currentUser = payload?.user ?? (payload?.role ? payload : null);
         setUser(currentUser);
         if (currentUser) setSession({ user: currentUser });
       })

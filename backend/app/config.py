@@ -48,7 +48,18 @@ class BaseConfig:
         host = os.getenv("DB_HOST", "localhost")
         port = os.getenv("DB_PORT", "3306")
         name = os.getenv("DB_NAME", "campus_placement_db")
-        return f"mysql+pymysql://{user}:{password}@{host}:{port}/{name}"
+
+        mysql_uri = f"mysql+pymysql://{user}:{password}@{host}:{port}/{name}"
+        # Fallback to SQLite file if MySQL is not running locally
+        try:
+            import pymysql
+            conn = pymysql.connect(host=host, port=int(port), user=user, password=password, connect_timeout=1)
+            conn.close()
+            return mysql_uri
+        except Exception:
+            base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            db_path = os.path.join(base_dir, "campus_placement.db").replace("\\", "/")
+            return f"sqlite:///{db_path}"
 
     SQLALCHEMY_DATABASE_URI = None  # set per-subclass below
 

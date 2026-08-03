@@ -5,6 +5,10 @@ import * as interviewService from "../../services/interviewService";
 import * as notificationService from "../../services/notificationService";
 import CompanyInfoCard from "./CompanyInfoCard";
 import CompanyStatisticsCard from "./CompanyStatisticsCard";
+import Card from "../ui/Card";
+import Skeleton from "../ui/Skeleton";
+import Alert from "../ui/Alert";
+import EmptyState from "../ui/EmptyState";
 
 function extractErrorMessage(err, fallback) {
   return (
@@ -15,32 +19,21 @@ function extractErrorMessage(err, fallback) {
   );
 }
 
-const cardClass = "rounded-lg border border-gray-200 bg-white p-5 shadow-sm";
-
-function SkeletonCard({ title }) {
-  return (
-    <section className={cardClass}>
-      <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-      <div className="mt-3 space-y-2">
-        <div className="h-4 w-3/4 animate-pulse rounded bg-gray-200" />
-        <div className="h-4 w-1/2 animate-pulse rounded bg-gray-200" />
-      </div>
-    </section>
-  );
-}
-
 function SectionCard({ title, isLoading, error, isEmpty, emptyMessage, children }) {
-  if (isLoading) return <SkeletonCard title={title} />;
+  if (isLoading) {
+    return (
+      <Card title={title}>
+        <Skeleton variant="text" lines={2} />
+      </Card>
+    );
+  }
 
   return (
-    <section className={cardClass}>
-      <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-      <div className="mt-3">
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        {!error && isEmpty && <p className="text-sm text-gray-400">{emptyMessage}</p>}
-        {!error && !isEmpty && children}
-      </div>
-    </section>
+    <Card title={title}>
+      {error && <Alert variant="error">{error}</Alert>}
+      {!error && isEmpty && <EmptyState title={emptyMessage} />}
+      {!error && !isEmpty && children}
+    </Card>
   );
 }
 
@@ -132,12 +125,15 @@ export default function CompanyDashboard() {
   return (
     <div className="space-y-6">
       {/* ---- Company profile summary ---- */}
-      {dashboardState.isLoading && <SkeletonCard title="Company Profile" />}
+      {dashboardState.isLoading && (
+        <Card title="Company Profile">
+          <Skeleton variant="text" lines={2} />
+        </Card>
+      )}
       {!dashboardState.isLoading && dashboardState.error && (
-        <section className={cardClass}>
-          <h2 className="text-lg font-semibold text-gray-900">Company Profile</h2>
-          <p className="mt-2 text-sm text-red-600">{dashboardState.error}</p>
-        </section>
+        <Card title="Company Profile">
+          <Alert variant="error">{dashboardState.error}</Alert>
+        </Card>
       )}
       {!dashboardState.isLoading && !dashboardState.error && company && (
         <CompanyInfoCard company={company} />

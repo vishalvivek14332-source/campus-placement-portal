@@ -1,3 +1,7 @@
+import Card from "../ui/Card";
+import Skeleton from "../ui/Skeleton";
+import Alert from "../ui/Alert";
+
 /**
  * SystemOverviewCard — a broader, aggregated summary of platform
  * health, distinct from the individual StatisticsCard tiles: a short
@@ -33,22 +37,14 @@ export default function SystemOverviewCard({
   ];
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-semibold text-gray-900">System Overview</h2>
+    <Card title="System Overview">
+      {isLoading && <Skeleton variant="text" lines={3} />}
 
-      {isLoading && (
-        <div className="mt-3 space-y-2">
-          <div className="h-4 w-full animate-pulse rounded bg-gray-200" />
-          <div className="h-4 w-5/6 animate-pulse rounded bg-gray-200" />
-          <div className="h-4 w-3/4 animate-pulse rounded bg-gray-200" />
-        </div>
-      )}
-
-      {!isLoading && error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+      {!isLoading && error && <Alert variant="error">{error}</Alert>}
 
       {!isLoading && !error && (
         <>
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="text-sm text-gray-600">
             The platform currently has {totalStudents} students and {totalCompanies} companies,
             {" "}{verificationRate}% of which are verified.
           </p>
@@ -62,6 +58,6 @@ export default function SystemOverviewCard({
           </dl>
         </>
       )}
-    </section>
+    </Card>
   );
 }

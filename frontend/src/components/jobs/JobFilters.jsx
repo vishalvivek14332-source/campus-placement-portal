@@ -1,6 +1,5 @@
-const inputClass =
-  "rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 " +
-  "focus:outline-none focus:ring-1 focus:ring-indigo-500";
+import Input from "../ui/Input";
+import Select from "../ui/Select";
 
 const JOB_TYPES = ["full_time", "part_time", "internship", "contract"];
 const STATUSES = ["open", "closed"];
@@ -33,78 +32,47 @@ export default function JobFilters({ filters = {}, sortBy = "newest", onFilterCh
   const handleChange = (key) => (e) => onFilterChange?.({ [key]: e.target.value });
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <input
-          type="text"
-          placeholder="Search jobs…"
-          className={`${inputClass} lg:col-span-2`}
-          value={filters.search ?? ""}
-          onChange={handleChange("search")}
-        />
+        <div className="lg:col-span-2">
+          <Input
+            type="text"
+            placeholder="Search jobs…"
+            value={filters.search ?? ""}
+            onChange={handleChange("search")}
+          />
+        </div>
 
-        <select
-          className={inputClass}
-          value={filters.status ?? ""}
-          onChange={handleChange("status")}
-        >
-          <option value="">All Statuses</option>
+        <Select value={filters.status ?? ""} onChange={handleChange("status")} placeholder="All Statuses">
           {STATUSES.map((status) => (
             <option key={status} value={status}>
               {status === "open" ? "Open" : "Closed"}
             </option>
           ))}
-        </select>
+        </Select>
 
-        <select
-          className={inputClass}
-          value={filters.job_type ?? ""}
-          onChange={handleChange("job_type")}
-        >
-          <option value="">All Job Types</option>
+        <Select value={filters.job_type ?? ""} onChange={handleChange("job_type")} placeholder="All Job Types">
           {JOB_TYPES.map((type) => (
             <option key={type} value={type}>
               {type.replace("_", " ")}
             </option>
           ))}
-        </select>
+        </Select>
 
-        <input
-          type="text"
-          placeholder="Department"
-          className={inputClass}
-          value={filters.department ?? ""}
-          onChange={handleChange("department")}
-        />
+        <Input type="text" placeholder="Department" value={filters.department ?? ""} onChange={handleChange("department")} />
 
-        <input
-          type="text"
-          placeholder="Location"
-          className={inputClass}
-          value={filters.location ?? ""}
-          onChange={handleChange("location")}
-        />
+        <Input type="text" placeholder="Location" value={filters.location ?? ""} onChange={handleChange("location")} />
 
-        <input
-          type="text"
-          placeholder="Company"
-          className={inputClass}
-          value={filters.company ?? ""}
-          onChange={handleChange("company")}
-        />
+        <Input type="text" placeholder="Company" value={filters.company ?? ""} onChange={handleChange("company")} />
 
-        <select
-          className={inputClass}
-          value={sortBy}
-          onChange={(e) => onSortChange?.(e.target.value)}
-        >
+        <Select value={sortBy} onChange={(e) => onSortChange?.(e.target.value)}>
           {SORT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
               Sort: {opt.label}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
-    </section>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getAccessToken, clearSession } from "../utils/storage";
 
 /**
  * Centralized Axios instance for all API calls.
@@ -6,10 +7,6 @@ import axios from "axios";
  * - baseURL comes from VITE_API_BASE_URL (see .env.example).
  * - Attaches the JWT access token (if present) to every request.
  * - Redirects to /login on a 401 response, clearing stale tokens.
- *
- * Usage:
- *   import api from "../api/axios";
- *   const { data } = await api.get("/students/me");
  */
 
 const api = axios.create({
@@ -22,7 +19,7 @@ const api = axios.create({
 // ---- Request interceptor: attach access token ----
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("accessToken");
+    const token = getAccessToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -36,8 +33,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
+      clearSession();
       if (typeof window !== "undefined" && window.location.pathname !== "/login") {
         window.location.href = "/login";
       }

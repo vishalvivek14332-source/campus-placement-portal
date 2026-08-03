@@ -1,5 +1,9 @@
 import { Link } from "react-router-dom";
 
+import Badge from "../ui/Badge";
+import EmptyState from "../ui/EmptyState";
+import Pagination from "../ui/Pagination";
+
 const SORTABLE_COLUMNS = [
   { key: "newest", label: "Posted" },
   { key: "deadline", label: "Deadline" },
@@ -48,8 +52,8 @@ export default function JobTable({ jobs = [], sortBy, onSortChange, page = 1, pa
         <tbody className="divide-y divide-gray-100">
           {jobs.length === 0 && (
             <tr>
-              <td colSpan={6} className="px-4 py-6 text-center text-sm text-gray-400">
-                No jobs found.
+              <td colSpan={6} className="px-4 py-6">
+                <EmptyState title="No jobs found." />
               </td>
             </tr>
           )}
@@ -63,15 +67,9 @@ export default function JobTable({ jobs = [], sortBy, onSortChange, page = 1, pa
               </td>
               <td className="px-4 py-3 text-gray-600">{job.company?.name ?? "—"}</td>
               <td className="px-4 py-3">
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                    job.status === "open"
-                      ? "bg-green-50 text-green-700"
-                      : "bg-gray-100 text-gray-600"
-                  }`}
-                >
+                <Badge variant={job.status === "open" ? "success" : "secondary"}>
                   {job.status === "open" ? "Open" : "Closed"}
-                </span>
+                </Badge>
               </td>
               <td className="px-4 py-3 text-right">
                 <Link to={`/jobs/${job.id}`} className="text-indigo-600 hover:text-indigo-500">
@@ -87,26 +85,8 @@ export default function JobTable({ jobs = [], sortBy, onSortChange, page = 1, pa
         </tbody>
       </table>
 
-      <div className="flex items-center justify-between border-t border-gray-200 px-4 py-3 text-sm">
-        <button
-          type="button"
-          onClick={() => onPageChange?.(Math.max(1, page - 1))}
-          disabled={page <= 1}
-          className="rounded-md border border-gray-300 px-3 py-1 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Previous
-        </button>
-        <span className="text-gray-500">
-          Page {page} of {pages}
-        </span>
-        <button
-          type="button"
-          onClick={() => onPageChange?.(Math.min(pages, page + 1))}
-          disabled={page >= pages}
-          className="rounded-md border border-gray-300 px-3 py-1 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Next
-        </button>
+      <div className="border-t border-gray-200 px-4 py-3">
+        <Pagination page={page} totalPages={pages} onPageChange={onPageChange} />
       </div>
     </section>
   );

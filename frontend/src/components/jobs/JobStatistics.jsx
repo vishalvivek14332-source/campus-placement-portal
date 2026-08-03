@@ -1,3 +1,7 @@
+import Card from "../ui/Card";
+import Skeleton from "../ui/Skeleton";
+import Alert from "../ui/Alert";
+
 /**
  * JobStatistics — Active Jobs / Closed Jobs / Total Applicants tiles
  * for a company's own job postings.
@@ -28,23 +32,21 @@ export default function JobStatistics({
   ];
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-semibold text-gray-900">Job Statistics</h2>
-
-      {!isLoading && error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+    <Card title="Job Statistics">
+      {!isLoading && error && <Alert variant="error">{error}</Alert>}
 
       <div className="mt-4 grid grid-cols-3 gap-4">
         {tiles.map((tile) => (
           <div key={tile.label} className="rounded-md bg-gray-50 p-4">
             <p className="text-sm font-medium text-gray-500">{tile.label}</p>
             {isLoading ? (
-              <span className="mt-2 block h-7 w-12 animate-pulse rounded bg-gray-200" />
+              <Skeleton variant="text" lines={1} className="mt-2 w-12" />
             ) : (
               <p className="mt-1 text-2xl font-semibold text-gray-900">{tile.value}</p>
             )}
           </div>
         ))}
       </div>
-    </section>
+    </Card>
   );
 }

@@ -5,6 +5,9 @@ import { useNavigate } from "react-router-dom";
 import * as authService from "../../services/authService";
 import { ROLES } from "../../utils/constants";
 import { ROUTE_PATHS } from "../../utils/routePaths";
+import Input from "../ui/Input";
+import Button from "../ui/Button";
+import Alert from "../ui/Alert";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const URL_PATTERN = /^https?:\/\/.+\..+/;
@@ -25,12 +28,6 @@ function splitFullName(fullName) {
   const [firstName, ...rest] = trimmed.split(" ");
   return { firstName, lastName: rest.length ? rest.join(" ") : firstName };
 }
-
-const inputClass =
-  "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm " +
-  "focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
-const labelClass = "block text-sm font-medium text-gray-700";
-const errorClass = "mt-1 text-sm text-red-600";
 
 /**
  * RegisterForm — student/company registration with dynamic form
@@ -70,6 +67,7 @@ export default function RegisterForm() {
           password: formData.password,
           roll_number: formData.rollNumber,
           department: formData.department,
+          degree: formData.degree || "B.Tech",
           batch_year: Number(formData.batchYear),
         });
       } else {
@@ -93,206 +91,140 @@ export default function RegisterForm() {
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       {/* ---- Role switcher ---- */}
       <div className="flex rounded-md border border-gray-300 p-1">
-        <button
+        <Button
           type="button"
+          variant={role === ROLES.STUDENT ? "primary" : "ghost"}
+          className="flex-1"
           onClick={() => setRole(ROLES.STUDENT)}
-          className={`flex-1 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-            role === ROLES.STUDENT
-              ? "bg-indigo-600 text-white"
-              : "text-gray-600 hover:bg-gray-100"
-          }`}
         >
           Student
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant={role === ROLES.COMPANY ? "primary" : "ghost"}
+          className="flex-1"
           onClick={() => setRole(ROLES.COMPANY)}
-          className={`flex-1 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
-            role === ROLES.COMPANY
-              ? "bg-indigo-600 text-white"
-              : "text-gray-600 hover:bg-gray-100"
-          }`}
         >
           Company
-        </button>
+        </Button>
       </div>
 
-      {serverError && (
-        <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-          {serverError}
-        </div>
-      )}
+      {serverError && <Alert variant="error">{serverError}</Alert>}
 
       {/* ---- Shared fields ---- */}
-      <div>
-        <label htmlFor="fullName" className={labelClass}>
-          Name
-        </label>
-        <input
-          id="fullName"
-          type="text"
-          autoComplete="name"
-          className={inputClass}
-          {...register("fullName", {
-            required: "Name is required.",
-            minLength: { value: 2, message: "Name must be at least 2 characters." },
-          })}
-        />
-        {errors.fullName && <p className={errorClass}>{errors.fullName.message}</p>}
-      </div>
+      <Input
+        id="fullName"
+        type="text"
+        label="Name"
+        autoComplete="name"
+        error={errors.fullName?.message}
+        {...register("fullName", {
+          required: "Name is required.",
+          minLength: { value: 2, message: "Name must be at least 2 characters." },
+        })}
+      />
 
-      <div>
-        <label htmlFor="email" className={labelClass}>
-          Email
-        </label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          className={inputClass}
-          {...register("email", {
-            required: "Email is required.",
-            pattern: { value: EMAIL_PATTERN, message: "Enter a valid email address." },
-          })}
-        />
-        {errors.email && <p className={errorClass}>{errors.email.message}</p>}
-      </div>
+      <Input
+        id="email"
+        type="email"
+        label="Email"
+        autoComplete="email"
+        error={errors.email?.message}
+        {...register("email", {
+          required: "Email is required.",
+          pattern: { value: EMAIL_PATTERN, message: "Enter a valid email address." },
+        })}
+      />
 
-      <div>
-        <label htmlFor="password" className={labelClass}>
-          Password
-        </label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="new-password"
-          className={inputClass}
-          {...register("password", {
-            required: "Password is required.",
-            minLength: { value: 8, message: "Password must be at least 8 characters." },
-          })}
-        />
-        {errors.password && <p className={errorClass}>{errors.password.message}</p>}
-      </div>
+      <Input
+        id="password"
+        type="password"
+        label="Password"
+        autoComplete="new-password"
+        error={errors.password?.message}
+        {...register("password", {
+          required: "Password is required.",
+          minLength: { value: 8, message: "Password must be at least 8 characters." },
+          pattern: {
+            value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
+            message: "Password must contain an uppercase letter, lowercase letter, and a number.",
+          },
+        })}
+      />
 
-      <div>
-        <label htmlFor="confirmPassword" className={labelClass}>
-          Confirm Password
-        </label>
-        <input
-          id="confirmPassword"
-          type="password"
-          autoComplete="new-password"
-          className={inputClass}
-          {...register("confirmPassword", {
-            required: "Please confirm your password.",
-            validate: (value) => value === password || "Passwords do not match.",
-          })}
-        />
-        {errors.confirmPassword && (
-          <p className={errorClass}>{errors.confirmPassword.message}</p>
-        )}
-      </div>
+      <Input
+        id="confirmPassword"
+        type="password"
+        label="Confirm Password"
+        autoComplete="new-password"
+        error={errors.confirmPassword?.message}
+        {...register("confirmPassword", {
+          required: "Please confirm your password.",
+          validate: (value) => value === password || "Passwords do not match.",
+        })}
+      />
 
       {/* ---- Student-only fields ---- */}
       {role === ROLES.STUDENT && (
         <>
-          <div>
-            <label htmlFor="rollNumber" className={labelClass}>
-              Register Number
-            </label>
-            <input
-              id="rollNumber"
-              type="text"
-              className={inputClass}
-              {...register("rollNumber", {
-                required: "Register number is required.",
-              })}
-            />
-            {errors.rollNumber && <p className={errorClass}>{errors.rollNumber.message}</p>}
-          </div>
+          <Input
+            id="rollNumber"
+            type="text"
+            label="Register Number"
+            error={errors.rollNumber?.message}
+            {...register("rollNumber", { required: "Register number is required." })}
+          />
 
-          <div>
-            <label htmlFor="department" className={labelClass}>
-              Department
-            </label>
-            <input
-              id="department"
-              type="text"
-              className={inputClass}
-              {...register("department", {
-                required: "Department is required.",
-              })}
-            />
-            {errors.department && <p className={errorClass}>{errors.department.message}</p>}
-          </div>
+          <Input
+            id="department"
+            type="text"
+            label="Department"
+            error={errors.department?.message}
+            {...register("department", { required: "Department is required." })}
+          />
 
-          <div>
-            <label htmlFor="batchYear" className={labelClass}>
-              Batch
-            </label>
-            <input
-              id="batchYear"
-              type="number"
-              className={inputClass}
-              {...register("batchYear", {
-                required: "Batch year is required.",
-                min: { value: 2000, message: "Enter a valid batch year." },
-                max: { value: CURRENT_YEAR + 6, message: "Enter a valid batch year." },
-              })}
-            />
-            {errors.batchYear && <p className={errorClass}>{errors.batchYear.message}</p>}
-          </div>
+          <Input
+            id="batchYear"
+            type="number"
+            label="Batch"
+            error={errors.batchYear?.message}
+            {...register("batchYear", {
+              required: "Batch year is required.",
+              min: { value: 2000, message: "Enter a valid batch year." },
+              max: { value: CURRENT_YEAR + 6, message: "Enter a valid batch year." },
+            })}
+          />
         </>
       )}
 
       {/* ---- Company-only fields ---- */}
       {role === ROLES.COMPANY && (
         <>
-          <div>
-            <label htmlFor="companyName" className={labelClass}>
-              Company Name
-            </label>
-            <input
-              id="companyName"
-              type="text"
-              className={inputClass}
-              {...register("companyName", {
-                required: "Company name is required.",
-              })}
-            />
-            {errors.companyName && <p className={errorClass}>{errors.companyName.message}</p>}
-          </div>
+          <Input
+            id="companyName"
+            type="text"
+            label="Company Name"
+            error={errors.companyName?.message}
+            {...register("companyName", { required: "Company name is required." })}
+          />
 
-          <div>
-            <label htmlFor="website" className={labelClass}>
-              Website
-            </label>
-            <input
-              id="website"
-              type="text"
-              placeholder="https://example.com"
-              className={inputClass}
-              {...register("website", {
-                required: "Website is required.",
-                pattern: { value: URL_PATTERN, message: "Enter a valid URL (https://...)." },
-              })}
-            />
-            {errors.website && <p className={errorClass}>{errors.website.message}</p>}
-          </div>
+          <Input
+            id="website"
+            type="text"
+            label="Website"
+            placeholder="https://example.com"
+            error={errors.website?.message}
+            {...register("website", {
+              required: "Website is required.",
+              pattern: { value: URL_PATTERN, message: "Enter a valid URL (https://...)." },
+            })}
+          />
         </>
       )}
 
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white
-                   shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2
-                   focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed
-                   disabled:opacity-60"
-      >
+      <Button type="submit" isLoading={isSubmitting} className="w-full">
         {isSubmitting ? "Creating account…" : "Create account"}
-      </button>
+      </Button>
     </form>
   );
 }

@@ -1,10 +1,11 @@
 import { useForm } from "react-hook-form";
 
-const inputClass =
-  "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm " +
-  "focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
-const labelClass = "block text-sm font-medium text-gray-700";
-const errorClass = "mt-1 text-sm text-red-600";
+import Card from "../ui/Card";
+import Input from "../ui/Input";
+import Select from "../ui/Select";
+import Textarea from "../ui/Textarea";
+import Button from "../ui/Button";
+import Alert from "../ui/Alert";
 
 const JOB_TYPES = ["full_time", "part_time", "internship", "contract"];
 const STATUSES = ["open", "closed"];
@@ -97,247 +98,167 @@ export default function JobForm({
 
   return (
     <form onSubmit={handleSubmit(submit)} noValidate className="space-y-6">
-      {serverError && (
-        <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-          {serverError}
-        </div>
-      )}
+      {serverError && <Alert variant="error">{serverError}</Alert>}
 
       {/* ---- Basic details ---- */}
-      <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-900">Job Details</h2>
-
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <Card title="Job Details">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label htmlFor="title" className={labelClass}>
-              Title
-            </label>
-            <input
+            <Input
               id="title"
               type="text"
-              className={inputClass}
+              label="Title"
+              error={errors.title?.message}
               {...register("title", { required: "Title is required." })}
             />
-            {errors.title && <p className={errorClass}>{errors.title.message}</p>}
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="description" className={labelClass}>
-              Description
-            </label>
-            <textarea
+            <Textarea
               id="description"
+              label="Description"
               rows={5}
-              className={inputClass}
+              error={errors.description?.message}
               {...register("description", { required: "Description is required." })}
             />
-            {errors.description && <p className={errorClass}>{errors.description.message}</p>}
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="requirements" className={labelClass}>
-              Requirements
-            </label>
-            <textarea id="requirements" rows={3} className={inputClass} {...register("requirements")} />
+            <Textarea id="requirements" label="Requirements" rows={3} {...register("requirements")} />
           </div>
 
-          <div>
-            <label htmlFor="location" className={labelClass}>
-              Location
-            </label>
-            <input
-              id="location"
-              type="text"
-              className={inputClass}
-              {...register("location", { required: "Location is required." })}
-            />
-            {errors.location && <p className={errorClass}>{errors.location.message}</p>}
-          </div>
+          <Input
+            id="location"
+            type="text"
+            label="Location"
+            error={errors.location?.message}
+            {...register("location", { required: "Location is required." })}
+          />
 
-          <div>
-            <label htmlFor="job_type" className={labelClass}>
-              Job Type
-            </label>
-            <select
-              id="job_type"
-              className={inputClass}
-              {...register("job_type", { required: "Job type is required." })}
-            >
-              {JOB_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type.replace("_", " ")}
-                </option>
-              ))}
-            </select>
-            {errors.job_type && <p className={errorClass}>{errors.job_type.message}</p>}
-          </div>
+          <Select
+            id="job_type"
+            label="Job Type"
+            error={errors.job_type?.message}
+            {...register("job_type", { required: "Job type is required." })}
+          >
+            {JOB_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {type.replace("_", " ")}
+              </option>
+            ))}
+          </Select>
 
-          <div>
-            <label htmlFor="status" className={labelClass}>
-              Status
-            </label>
-            <select
-              id="status"
-              className={inputClass}
-              {...register("status", { required: "Status is required." })}
-            >
-              {STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {status === "open" ? "Open" : "Closed"}
-                </option>
-              ))}
-            </select>
-            {errors.status && <p className={errorClass}>{errors.status.message}</p>}
-          </div>
+          <Select
+            id="status"
+            label="Status"
+            error={errors.status?.message}
+            {...register("status", { required: "Status is required." })}
+          >
+            {STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {status === "open" ? "Open" : "Closed"}
+              </option>
+            ))}
+          </Select>
 
-          <div>
-            <label htmlFor="openings" className={labelClass}>
-              Openings
-            </label>
-            <input
-              id="openings"
-              type="number"
-              className={inputClass}
-              {...register("openings", { min: { value: 1, message: "At least 1 opening is required." } })}
-            />
-            {errors.openings && <p className={errorClass}>{errors.openings.message}</p>}
-          </div>
+          <Input
+            id="openings"
+            type="number"
+            label="Openings"
+            error={errors.openings?.message}
+            {...register("openings", { min: { value: 1, message: "At least 1 opening is required." } })}
+          />
 
-          <div>
-            <label htmlFor="application_deadline" className={labelClass}>
-              Application Deadline
-            </label>
-            <input
-              id="application_deadline"
-              type="date"
-              className={inputClass}
-              {...register("application_deadline", { required: "Deadline is required." })}
-            />
-            {errors.application_deadline && (
-              <p className={errorClass}>{errors.application_deadline.message}</p>
-            )}
-          </div>
+          <Input
+            id="application_deadline"
+            type="date"
+            label="Application Deadline"
+            error={errors.application_deadline?.message}
+            {...register("application_deadline", { required: "Deadline is required." })}
+          />
 
-          <div>
-            <label htmlFor="salary_min" className={labelClass}>
-              Salary (Min)
-            </label>
-            <input
-              id="salary_min"
-              type="number"
-              className={inputClass}
-              {...register("salary_min", {
-                required: "Minimum salary is required.",
-                min: { value: 0, message: "Salary cannot be negative." },
-              })}
-            />
-            {errors.salary_min && <p className={errorClass}>{errors.salary_min.message}</p>}
-          </div>
+          <Input
+            id="salary_min"
+            type="number"
+            label="Salary (Min)"
+            error={errors.salary_min?.message}
+            {...register("salary_min", {
+              required: "Minimum salary is required.",
+              min: { value: 0, message: "Salary cannot be negative." },
+            })}
+          />
 
-          <div>
-            <label htmlFor="salary_max" className={labelClass}>
-              Salary (Max)
-            </label>
-            <input
-              id="salary_max"
-              type="number"
-              className={inputClass}
-              {...register("salary_max", {
-                required: "Maximum salary is required.",
-                min: { value: 0, message: "Salary cannot be negative." },
-              })}
-            />
-            {errors.salary_max && <p className={errorClass}>{errors.salary_max.message}</p>}
-          </div>
+          <Input
+            id="salary_max"
+            type="number"
+            label="Salary (Max)"
+            error={errors.salary_max?.message}
+            {...register("salary_max", {
+              required: "Maximum salary is required.",
+              min: { value: 0, message: "Salary cannot be negative." },
+            })}
+          />
         </div>
-      </section>
+      </Card>
 
       {/* ---- Eligibility ---- */}
-      <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-900">Eligibility</h2>
+      <Card title="Eligibility">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input
+            id="min_cgpa"
+            type="number"
+            step="0.01"
+            label="Minimum CGPA"
+            error={errors.min_cgpa?.message}
+            {...register("min_cgpa", {
+              required: "Minimum CGPA is required.",
+              min: { value: 0, message: "CGPA cannot be negative." },
+              max: { value: 10, message: "CGPA cannot exceed 10." },
+            })}
+          />
 
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="min_cgpa" className={labelClass}>
-              Minimum CGPA
-            </label>
-            <input
-              id="min_cgpa"
-              type="number"
-              step="0.01"
-              className={inputClass}
-              {...register("min_cgpa", {
-                required: "Minimum CGPA is required.",
-                min: { value: 0, message: "CGPA cannot be negative." },
-                max: { value: 10, message: "CGPA cannot exceed 10." },
-              })}
-            />
-            {errors.min_cgpa && <p className={errorClass}>{errors.min_cgpa.message}</p>}
-          </div>
-
-          <div>
-            <label htmlFor="max_backlogs" className={labelClass}>
-              Max Backlogs Allowed
-            </label>
-            <input
-              id="max_backlogs"
-              type="number"
-              className={inputClass}
-              {...register("max_backlogs", { min: { value: 0, message: "Cannot be negative." } })}
-            />
-            {errors.max_backlogs && <p className={errorClass}>{errors.max_backlogs.message}</p>}
-          </div>
+          <Input
+            id="max_backlogs"
+            type="number"
+            label="Max Backlogs Allowed"
+            error={errors.max_backlogs?.message}
+            {...register("max_backlogs", { min: { value: 0, message: "Cannot be negative." } })}
+          />
 
           <div className="sm:col-span-2">
-            <label htmlFor="eligible_departments" className={labelClass}>
-              Eligible Departments <span className="text-gray-400">(comma-separated, blank = all)</span>
-            </label>
-            <input
+            <Input
               id="eligible_departments"
               type="text"
+              label="Eligible Departments"
+              helperText="Comma-separated, blank = all."
               placeholder="CSE, ECE, ME"
-              className={inputClass}
               {...register("eligible_departments")}
             />
           </div>
 
-          <div>
-            <label htmlFor="eligible_batches" className={labelClass}>
-              Eligible Batches <span className="text-gray-400">(comma-separated years)</span>
-            </label>
-            <input
-              id="eligible_batches"
-              type="text"
-              placeholder="2025, 2026"
-              className={inputClass}
-              {...register("eligible_batches")}
-            />
-          </div>
+          <Input
+            id="eligible_batches"
+            type="text"
+            label="Eligible Batches"
+            helperText="Comma-separated years."
+            placeholder="2025, 2026"
+            {...register("eligible_batches")}
+          />
 
-          <div>
-            <label htmlFor="eligible_degrees" className={labelClass}>
-              Eligible Degrees <span className="text-gray-400">(comma-separated)</span>
-            </label>
-            <input
-              id="eligible_degrees"
-              type="text"
-              placeholder="B.Tech, M.Tech"
-              className={inputClass}
-              {...register("eligible_degrees")}
-            />
-          </div>
+          <Input
+            id="eligible_degrees"
+            type="text"
+            label="Eligible Degrees"
+            helperText="Comma-separated."
+            placeholder="B.Tech, M.Tech"
+            {...register("eligible_degrees")}
+          />
         </div>
-      </section>
+      </Card>
 
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="rounded-md bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm
-                   hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500
-                   focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <Button type="submit" isLoading={isSubmitting}>
         {isSubmitting ? "Saving…" : submitLabel}
-      </button>
+      </Button>
     </form>
   );
 }

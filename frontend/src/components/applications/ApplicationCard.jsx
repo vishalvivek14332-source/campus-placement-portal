@@ -1,12 +1,14 @@
 import { Link } from "react-router-dom";
 
-const STATUS_STYLES = {
-  applied: "bg-gray-100 text-gray-600",
-  under_review: "bg-blue-50 text-blue-700",
-  shortlisted: "bg-indigo-50 text-indigo-700",
-  interview_scheduled: "bg-purple-50 text-purple-700",
-  selected: "bg-green-50 text-green-700",
-  rejected: "bg-red-50 text-red-700",
+import Badge from "../ui/Badge";
+
+const STATUS_VARIANTS = {
+  applied: "secondary",
+  under_review: "info",
+  shortlisted: "info",
+  interview_scheduled: "warning",
+  selected: "success",
+  rejected: "danger",
 };
 
 function formatStatusLabel(status) {
@@ -35,13 +37,9 @@ export default function ApplicationCard({ application }) {
           </h3>
           <p className="mt-0.5 text-sm text-gray-500">{application.job?.company?.name ?? "Company"}</p>
         </div>
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-            STATUS_STYLES[application.status] ?? "bg-gray-100 text-gray-600"
-          }`}
-        >
+        <Badge variant={STATUS_VARIANTS[application.status] ?? "secondary"} className="shrink-0">
           {formatStatusLabel(application.status)}
-        </span>
+        </Badge>
       </div>
 
       <p className="mt-3 text-xs text-gray-400">

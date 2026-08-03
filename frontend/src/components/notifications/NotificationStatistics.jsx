@@ -1,3 +1,7 @@
+import Card from "../ui/Card";
+import Skeleton from "../ui/Skeleton";
+import Alert from "../ui/Alert";
+
 /**
  * NotificationStatistics — Total / Unread / Read / Today's
  * Notifications stat tiles.
@@ -20,23 +24,21 @@ export default function NotificationStatistics({ total = 0, unread = 0, read = 0
   ];
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-semibold text-gray-900">Notification Statistics</h2>
-
-      {!isLoading && error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+    <Card title="Notification Statistics">
+      {!isLoading && error && <Alert variant="error">{error}</Alert>}
 
       <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {tiles.map((tile) => (
           <div key={tile.label} className="rounded-md bg-gray-50 p-4">
             <p className="text-xs font-medium text-gray-500">{tile.label}</p>
             {isLoading ? (
-              <span className="mt-2 block h-7 w-10 animate-pulse rounded bg-gray-200" />
+              <Skeleton variant="text" lines={1} className="mt-2 w-10" />
             ) : (
               <p className="mt-1 text-xl font-semibold text-gray-900">{tile.value}</p>
             )}
           </div>
         ))}
       </div>
-    </section>
+    </Card>
   );
 }

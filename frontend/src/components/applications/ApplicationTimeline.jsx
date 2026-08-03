@@ -1,3 +1,8 @@
+import Card from "../ui/Card";
+import Skeleton from "../ui/Skeleton";
+import Alert from "../ui/Alert";
+import EmptyState from "../ui/EmptyState";
+
 function formatStatusLabel(status) {
   return status?.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) ?? "—";
 }
@@ -18,24 +23,17 @@ function formatStatusLabel(status) {
  */
 export default function ApplicationTimeline({ history = [], isLoading = false, error = null }) {
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-semibold text-gray-900">Status History</h2>
+    <Card title="Status History">
+      {isLoading && <Skeleton variant="text" lines={2} />}
 
-      {isLoading && (
-        <div className="mt-3 space-y-2">
-          <div className="h-4 w-full animate-pulse rounded bg-gray-200" />
-          <div className="h-4 w-3/4 animate-pulse rounded bg-gray-200" />
-        </div>
-      )}
-
-      {!isLoading && error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {!isLoading && error && <Alert variant="error">{error}</Alert>}
 
       {!isLoading && !error && history.length === 0 && (
-        <p className="mt-2 text-sm text-gray-400">No status changes recorded yet.</p>
+        <EmptyState title="No status changes recorded yet." />
       )}
 
       {!isLoading && !error && history.length > 0 && (
-        <ol className="mt-4 space-y-4 border-l border-gray-200 pl-4">
+        <ol className="space-y-4 border-l border-gray-200 pl-4">
           {history.map((entry, index) => (
             <li key={entry.id ?? index} className="relative">
               <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-indigo-500" />
@@ -51,6 +49,6 @@ export default function ApplicationTimeline({ history = [], isLoading = false, e
           ))}
         </ol>
       )}
-    </section>
+    </Card>
   );
 }

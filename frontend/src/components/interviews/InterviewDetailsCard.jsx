@@ -1,8 +1,11 @@
-const STATUS_STYLES = {
-  scheduled: "bg-indigo-50 text-indigo-700",
-  completed: "bg-green-50 text-green-700",
-  cancelled: "bg-red-50 text-red-700",
-  no_show: "bg-gray-100 text-gray-600",
+import Card from "../ui/Card";
+import Badge from "../ui/Badge";
+
+const STATUS_VARIANTS = {
+  scheduled: "info",
+  completed: "success",
+  cancelled: "danger",
+  no_show: "secondary",
 };
 
 function formatLabel(value) {
@@ -31,7 +34,7 @@ export default function InterviewDetailsCard({ interview }) {
   const company = job.company ?? {};
 
   return (
-    <article className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+    <Card>
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold text-gray-900">
@@ -44,13 +47,9 @@ export default function InterviewDetailsCard({ interview }) {
             {company.name ?? "Company"}
           </p>
         </div>
-        <span
-          className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
-            STATUS_STYLES[interview.status] ?? "bg-gray-100 text-gray-600"
-          }`}
-        >
+        <Badge variant={STATUS_VARIANTS[interview.status] ?? "secondary"} className="shrink-0">
           {formatLabel(interview.status)}
-        </span>
+        </Badge>
       </div>
 
       <dl className="mt-5 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
@@ -138,6 +137,6 @@ export default function InterviewDetailsCard({ interview }) {
           </div>
         )}
       </div>
-    </article>
+    </Card>
   );
 }

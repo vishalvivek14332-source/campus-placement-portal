@@ -127,7 +127,7 @@ def get_my_profile_route():
 # PATCH /api/students/me
 # ---------------------------------------------------------------------------
 
-@student_bp.patch("/me")
+@student_bp.route("/me", methods=["PATCH", "PUT"])
 @jwt_required()
 @student_required
 def update_my_profile_route():

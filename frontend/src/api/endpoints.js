@@ -22,31 +22,32 @@ export const ENDPOINTS = Object.freeze({
   },
 
   STUDENTS: {
-    BASE: "/students",
+    BASE: "/students/",
     ME: "/students/me",
     byId: (studentId) => `/students/${studentId}`,
   },
 
   COMPANIES: {
-    BASE: "/companies",
+    BASE: "/companies/",
     ME: "/companies/me",
-    DASHBOARD: "/companies/dashboard",
+    DASHBOARD: "/companies/me/dashboard",
     byId: (companyId) => `/companies/${companyId}`,
   },
 
   JOBS: {
-    BASE: "/jobs",
+    BASE: "/jobs/",
     byId: (jobId) => `/jobs/${jobId}`,
   },
 
   APPLICATIONS: {
-    BASE: "/applications",
+    BASE: "/applications/",
     COMPANY: "/applications/company/applications",
+    STUDENT: "/applications/student/applications",
     byId: (applicationId) => `/applications/${applicationId}`,
   },
 
   INTERVIEWS: {
-    BASE: "/interviews",
+    BASE: "/interviews/",
     COMPANY: "/interviews/company/interviews",
     STUDENT: "/interviews/student/interviews",
     byId: (interviewId) => `/interviews/${interviewId}`,
@@ -55,7 +56,7 @@ export const ENDPOINTS = Object.freeze({
   },
 
   NOTIFICATIONS: {
-    BASE: "/notifications",
+    BASE: "/notifications/",
     READ_ALL: "/notifications/read-all",
     ADMIN_SEARCH: "/notifications/admin/notifications",
     byId: (notificationId) => `/notifications/${notificationId}`,

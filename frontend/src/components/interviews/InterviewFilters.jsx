@@ -1,6 +1,5 @@
-const inputClass =
-  "rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 " +
-  "focus:outline-none focus:ring-1 focus:ring-indigo-500";
+import Input from "../ui/Input";
+import Select from "../ui/Select";
 
 const STATUSES = ["scheduled", "completed", "cancelled", "no_show"];
 const MODES = ["online", "in_person", "hybrid"];
@@ -49,98 +48,68 @@ export default function InterviewFilters({
   const handleChange = (key) => (e) => onFilterChange?.({ [key]: e.target.value });
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <input
-          type="text"
-          placeholder="Search interviews…"
-          className={`${inputClass} lg:col-span-2`}
-          value={filters.search ?? ""}
-          onChange={handleChange("search")}
-        />
+        <div className="lg:col-span-2">
+          <Input
+            type="text"
+            placeholder="Search interviews…"
+            value={filters.search ?? ""}
+            onChange={handleChange("search")}
+          />
+        </div>
 
-        <select className={inputClass} value={filters.status ?? ""} onChange={handleChange("status")}>
-          <option value="">All Statuses</option>
+        <Select value={filters.status ?? ""} onChange={handleChange("status")} placeholder="All Statuses">
           {STATUSES.map((status) => (
             <option key={status} value={status}>
               {formatLabel(status)}
             </option>
           ))}
-        </select>
+        </Select>
 
-        <select className={inputClass} value={filters.mode ?? ""} onChange={handleChange("mode")}>
-          <option value="">All Modes</option>
+        <Select value={filters.mode ?? ""} onChange={handleChange("mode")} placeholder="All Modes">
           {MODES.map((mode) => (
             <option key={mode} value={mode}>
               {formatLabel(mode)}
             </option>
           ))}
-        </select>
+        </Select>
 
-        <input
+        <Input
           type="number"
           min={1}
           placeholder="Round #"
-          className={inputClass}
           value={filters.round_number ?? ""}
           onChange={handleChange("round_number")}
         />
 
         {showStudentCompanyFilters && (
           <>
-            <input
-              type="number"
-              placeholder="Student ID"
-              className={inputClass}
-              value={filters.student_id ?? ""}
-              onChange={handleChange("student_id")}
-            />
-            <input
-              type="number"
-              placeholder="Company ID"
-              className={inputClass}
-              value={filters.company_id ?? ""}
-              onChange={handleChange("company_id")}
-            />
+            <Input type="number" placeholder="Student ID" value={filters.student_id ?? ""} onChange={handleChange("student_id")} />
+            <Input type="number" placeholder="Company ID" value={filters.company_id ?? ""} onChange={handleChange("company_id")} />
           </>
         )}
 
-        <input
-          type="number"
-          placeholder="Job ID"
-          className={inputClass}
-          value={filters.job_id ?? ""}
-          onChange={handleChange("job_id")}
-        />
+        <Input type="number" placeholder="Job ID" value={filters.job_id ?? ""} onChange={handleChange("job_id")} />
 
-        <select className={inputClass} value={sortBy} onChange={(e) => onSortChange?.(e.target.value)}>
+        <Select value={sortBy} onChange={(e) => onSortChange?.(e.target.value)}>
           {SORT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
               Sort: {opt.label}
             </option>
           ))}
-        </select>
+        </Select>
 
         <div className="flex items-center gap-2">
           <label className="whitespace-nowrap text-xs text-gray-500">From</label>
-          <input
-            type="date"
-            className={inputClass}
-            value={filters.scheduled_after ?? ""}
-            onChange={handleChange("scheduled_after")}
-          />
+          <Input type="date" value={filters.scheduled_after ?? ""} onChange={handleChange("scheduled_after")} />
         </div>
 
         <div className="flex items-center gap-2">
           <label className="whitespace-nowrap text-xs text-gray-500">To</label>
-          <input
-            type="date"
-            className={inputClass}
-            value={filters.scheduled_before ?? ""}
-            onChange={handleChange("scheduled_before")}
-          />
+          <Input type="date" value={filters.scheduled_before ?? ""} onChange={handleChange("scheduled_before")} />
         </div>
       </div>
-    </section>
+    </div>
   );
 }

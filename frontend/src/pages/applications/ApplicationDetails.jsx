@@ -8,6 +8,11 @@ import * as interviewService from "../../services/interviewService";
 
 import ApplicationDetailsCard from "../../components/applications/ApplicationDetailsCard";
 import ApplicationTimeline from "../../components/applications/ApplicationTimeline";
+import Card from "../../components/ui/Card";
+import Select from "../../components/ui/Select";
+import Button from "../../components/ui/Button";
+import Spinner from "../../components/ui/Spinner";
+import Alert from "../../components/ui/Alert";
 
 const STATUS_OPTIONS = ["applied", "under_review", "shortlisted", "interview_scheduled", "selected", "rejected"];
 const TERMINAL_STATUSES = ["selected", "rejected"];
@@ -137,14 +142,18 @@ export default function ApplicationDetails() {
   };
 
   if (isLoading) {
-    return <p className="mx-auto max-w-3xl px-4 py-8 text-sm text-gray-400">Loading application…</p>;
+    return (
+      <div className="mx-auto flex max-w-3xl justify-center px-4 py-8">
+        <Spinner />
+      </div>
+    );
   }
 
   if (error) {
     return (
-      <p className="mx-auto max-w-3xl rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-        {error}
-      </p>
+      <div className="mx-auto max-w-3xl px-4 py-8">
+        <Alert variant="error">{error}</Alert>
+      </div>
     );
   }
 
@@ -156,9 +165,8 @@ export default function ApplicationDetails() {
       <ApplicationDetailsCard application={application} />
 
       {interview && (
-        <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-900">Interview</h2>
-          <dl className="mt-2 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+        <Card title="Interview">
+          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
             <div>
               <dt className="font-medium text-gray-500">Round</dt>
               <dd className="text-gray-700">{interview.round_number}</dd>
@@ -178,66 +186,46 @@ export default function ApplicationDetails() {
               <dd className="capitalize text-gray-700">{interview.mode?.replace("_", " ") ?? "—"}</dd>
             </div>
           </dl>
-        </section>
+        </Card>
       )}
 
       <ApplicationTimeline history={history} />
 
       {role === ROLES.STUDENT && (
-        <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-          {withdrawError && <p className="mb-3 text-sm text-red-600">{withdrawError}</p>}
-          <button
-            type="button"
-            onClick={handleWithdraw}
-            disabled={!canWithdraw || isWithdrawing}
-            className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-60"
-          >
+        <Card>
+          {withdrawError && <Alert variant="error" className="mb-3">{withdrawError}</Alert>}
+          <Button variant="danger" onClick={handleWithdraw} disabled={!canWithdraw} isLoading={isWithdrawing}>
             {isWithdrawing ? "Withdrawing…" : "Withdraw Application"}
-          </button>
+          </Button>
           {!canWithdraw && (
             <p className="mt-2 text-xs text-gray-400">
               This application can no longer be withdrawn.
             </p>
           )}
-        </section>
+        </Card>
       )}
 
       {role === ROLES.COMPANY && (
-        <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-900">Update Status</h2>
-          {statusError && <p className="mt-2 text-sm text-red-600">{statusError}</p>}
+        <Card title="Update Status">
+          {statusError && <Alert variant="error" className="mt-2">{statusError}</Alert>}
           <div className="mt-3 flex gap-3">
-            <select
-              value={nextStatus}
-              onChange={(e) => setNextStatus(e.target.value)}
-              className="rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-            >
-              <option value="">Select new status…</option>
+            <Select value={nextStatus} onChange={(e) => setNextStatus(e.target.value)} placeholder="Select new status…">
               {STATUS_OPTIONS.map((status) => (
                 <option key={status} value={status}>
                   {formatStatusLabel(status)}
                 </option>
               ))}
-            </select>
-            <button
-              type="button"
-              onClick={handleStatusUpdate}
-              disabled={!nextStatus || isUpdatingStatus}
-              className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
-            >
+            </Select>
+            <Button onClick={handleStatusUpdate} disabled={!nextStatus} isLoading={isUpdatingStatus}>
               {isUpdatingStatus ? "Updating…" : "Update"}
-            </button>
+            </Button>
           </div>
-        </section>
+        </Card>
       )}
 
-      <button
-        type="button"
-        onClick={() => navigate(-1)}
-        className="text-sm text-indigo-600 hover:text-indigo-500"
-      >
+      <Button variant="ghost" onClick={() => navigate(-1)}>
         ← Back
-      </button>
+      </Button>
     </div>
   );
 }

@@ -1,10 +1,13 @@
-const STATUS_STYLES = {
-  applied: "bg-gray-100 text-gray-600",
-  under_review: "bg-blue-50 text-blue-700",
-  shortlisted: "bg-indigo-50 text-indigo-700",
-  interview_scheduled: "bg-purple-50 text-purple-700",
-  selected: "bg-green-50 text-green-700",
-  rejected: "bg-red-50 text-red-700",
+import Card from "../ui/Card";
+import Badge from "../ui/Badge";
+
+const STATUS_VARIANTS = {
+  applied: "secondary",
+  under_review: "info",
+  shortlisted: "info",
+  interview_scheduled: "warning",
+  selected: "success",
+  rejected: "danger",
 };
 
 function formatStatusLabel(status) {
@@ -30,19 +33,15 @@ export default function ApplicationDetailsCard({ application }) {
   const company = job.company ?? {};
 
   return (
-    <article className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+    <Card>
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold text-gray-900">{job.title ?? `Job #${application.job_id}`}</h1>
           <p className="mt-1 text-sm text-gray-500">{company.name ?? "Company"}</p>
         </div>
-        <span
-          className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
-            STATUS_STYLES[application.status] ?? "bg-gray-100 text-gray-600"
-          }`}
-        >
+        <Badge variant={STATUS_VARIANTS[application.status] ?? "secondary"} className="shrink-0">
           {formatStatusLabel(application.status)}
-        </span>
+        </Badge>
       </div>
 
       <dl className="mt-5 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
@@ -102,6 +101,6 @@ export default function ApplicationDetailsCard({ application }) {
           <p className="mt-2 whitespace-pre-line text-sm text-gray-600">{application.cover_letter}</p>
         </div>
       )}
-    </article>
+    </Card>
   );
 }

@@ -8,6 +8,10 @@ import InterviewFilters from "../../components/interviews/InterviewFilters";
 import InterviewCard from "../../components/interviews/InterviewCard";
 import InterviewTable from "../../components/interviews/InterviewTable";
 import InterviewStatistics from "../../components/interviews/InterviewStatistics";
+import Spinner from "../../components/ui/Spinner";
+import Alert from "../../components/ui/Alert";
+import EmptyState from "../../components/ui/EmptyState";
+import Pagination from "../../components/ui/Pagination";
 
 function extractErrorMessage(err, fallback) {
   return (
@@ -163,10 +167,12 @@ export default function InterviewList() {
         showStudentCompanyFilters={isAdmin}
       />
 
-      {isLoading && <p className="text-sm text-gray-400">Loading interviews…</p>}
-      {!isLoading && error && (
-        <p className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">{error}</p>
+      {isLoading && (
+        <div className="flex justify-center py-8">
+          <Spinner />
+        </div>
       )}
+      {!isLoading && error && <Alert variant="error">{error}</Alert>}
 
       {!isLoading && !error && !isStudent && (
         <InterviewTable
@@ -182,32 +188,17 @@ export default function InterviewList() {
 
       {!isLoading && !error && isStudent && (
         <>
-          {interviews.length === 0 && <p className="text-sm text-gray-400">No interviews scheduled.</p>}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {interviews.map((interview) => (
-              <InterviewCard key={interview.id} interview={interview} />
-            ))}
-          </div>
-          <div className="flex items-center justify-center gap-4 pt-2">
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page <= 1}
-              className="rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Previous
-            </button>
-            <span className="text-sm text-gray-500">
-              Page {page} of {pages}
-            </span>
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.min(pages, p + 1))}
-              disabled={page >= pages}
-              className="rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Next
-            </button>
+          {interviews.length === 0 ? (
+            <EmptyState title="No interviews scheduled." />
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {interviews.map((interview) => (
+                <InterviewCard key={interview.id} interview={interview} />
+              ))}
+            </div>
+          )}
+          <div className="pt-2">
+            <Pagination page={page} totalPages={pages} onPageChange={setPage} />
           </div>
         </>
       )}

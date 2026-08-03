@@ -9,6 +9,11 @@ import JobFilters from "../../components/jobs/JobFilters";
 import JobCard from "../../components/jobs/JobCard";
 import JobTable from "../../components/jobs/JobTable";
 import JobStatistics from "../../components/jobs/JobStatistics";
+import Button from "../../components/ui/Button";
+import Spinner from "../../components/ui/Spinner";
+import Alert from "../../components/ui/Alert";
+import EmptyState from "../../components/ui/EmptyState";
+import Pagination from "../../components/ui/Pagination";
 
 function extractErrorMessage(err, fallback) {
   return (
@@ -123,11 +128,8 @@ export default function JobList() {
           {isCompany ? "My Job Postings" : "Browse Jobs"}
         </h1>
         {isCompany && (
-          <Link
-            to="/jobs/create"
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500"
-          >
-            Post New Job
+          <Link to="/jobs/create">
+            <Button>Post New Job</Button>
           </Link>
         )}
       </div>
@@ -149,12 +151,12 @@ export default function JobList() {
         onSortChange={handleSortChange}
       />
 
-      {isLoading && <p className="text-sm text-gray-400">Loading jobs…</p>}
-      {!isLoading && error && (
-        <p className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-          {error}
-        </p>
+      {isLoading && (
+        <div className="flex justify-center py-8">
+          <Spinner />
+        </div>
       )}
+      {!isLoading && error && <Alert variant="error">{error}</Alert>}
 
       {!isLoading && !error && isCompany && (
         <JobTable
@@ -169,32 +171,17 @@ export default function JobList() {
 
       {!isLoading && !error && !isCompany && (
         <>
-          {jobs.length === 0 && <p className="text-sm text-gray-400">No jobs found.</p>}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {jobs.map((job) => (
-              <JobCard key={job.id} job={job} />
-            ))}
-          </div>
-          <div className="flex items-center justify-center gap-4 pt-2">
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page <= 1}
-              className="rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Previous
-            </button>
-            <span className="text-sm text-gray-500">
-              Page {page} of {pages}
-            </span>
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.min(pages, p + 1))}
-              disabled={page >= pages}
-              className="rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Next
-            </button>
+          {jobs.length === 0 ? (
+            <EmptyState title="No jobs found." />
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {jobs.map((job) => (
+                <JobCard key={job.id} job={job} />
+              ))}
+            </div>
+          )}
+          <div className="pt-2">
+            <Pagination page={page} totalPages={pages} onPageChange={setPage} />
           </div>
         </>
       )}

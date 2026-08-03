@@ -8,6 +8,11 @@ import NotificationFilters from "../../components/notifications/NotificationFilt
 import NotificationCard from "../../components/notifications/NotificationCard";
 import NotificationTable from "../../components/notifications/NotificationTable";
 import NotificationStatistics from "../../components/notifications/NotificationStatistics";
+import Button from "../../components/ui/Button";
+import Spinner from "../../components/ui/Spinner";
+import Alert from "../../components/ui/Alert";
+import EmptyState from "../../components/ui/EmptyState";
+import Pagination from "../../components/ui/Pagination";
 
 function extractErrorMessage(err, fallback) {
   return (
@@ -205,43 +210,34 @@ export default function NotificationList() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold text-gray-900">Notifications</h1>
         {!isAdminAllView && (
-          <button
-            type="button"
-            onClick={handleMarkAllAsRead}
-            disabled={isMarkingAll}
-            className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
-          >
+          <Button variant="outline" onClick={handleMarkAllAsRead} isLoading={isMarkingAll}>
             {isMarkingAll ? "Marking…" : "Mark All as Read"}
-          </button>
+          </Button>
         )}
       </div>
 
       {isAdmin && (
-        <div className="flex gap-1 rounded-md border border-gray-200 p-1 w-fit">
-          <button
-            type="button"
+        <div className="flex w-fit gap-1 rounded-md border border-gray-200 p-1">
+          <Button
+            variant={view === "mine" ? "primary" : "ghost"}
+            size="sm"
             onClick={() => {
               setView("mine");
               setPage(1);
             }}
-            className={`rounded px-4 py-1.5 text-sm font-medium transition-colors ${
-              view === "mine" ? "bg-indigo-600 text-white" : "text-gray-600 hover:bg-gray-100"
-            }`}
           >
             My Notifications
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant={view === "all" ? "primary" : "ghost"}
+            size="sm"
             onClick={() => {
               setView("all");
               setPage(1);
             }}
-            className={`rounded px-4 py-1.5 text-sm font-medium transition-colors ${
-              view === "all" ? "bg-indigo-600 text-white" : "text-gray-600 hover:bg-gray-100"
-            }`}
           >
             All Notifications (Admin)
-          </button>
+          </Button>
         </div>
       )}
 
@@ -262,14 +258,14 @@ export default function NotificationList() {
         showUserFilter={isAdminAllView}
       />
 
-      {actionError && (
-        <p className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">{actionError}</p>
-      )}
+      {actionError && <Alert variant="error">{actionError}</Alert>}
 
-      {isLoading && <p className="text-sm text-gray-400">Loading notifications…</p>}
-      {!isLoading && error && (
-        <p className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">{error}</p>
+      {isLoading && (
+        <div className="flex justify-center py-8">
+          <Spinner />
+        </div>
       )}
+      {!isLoading && error && <Alert variant="error">{error}</Alert>}
 
       {!isLoading && !error && isAdminAllView && (
         <NotificationTable
@@ -284,41 +280,24 @@ export default function NotificationList() {
 
       {!isLoading && !error && !isAdminAllView && (
         <>
-          {displayedNotifications.length === 0 && (
-            <p className="text-sm text-gray-400">No notifications yet.</p>
+          {displayedNotifications.length === 0 ? (
+            <EmptyState title="No notifications yet." />
+          ) : (
+            <div className="space-y-3">
+              {displayedNotifications.map((notification) => (
+                <NotificationCard
+                  key={notification.id}
+                  notification={notification}
+                  onMarkAsRead={handleMarkAsRead}
+                  onDelete={handleDelete}
+                  isMarking={markingId === notification.id}
+                  isDeleting={deletingId === notification.id}
+                />
+              ))}
+            </div>
           )}
-          <div className="space-y-3">
-            {displayedNotifications.map((notification) => (
-              <NotificationCard
-                key={notification.id}
-                notification={notification}
-                onMarkAsRead={handleMarkAsRead}
-                onDelete={handleDelete}
-                isMarking={markingId === notification.id}
-                isDeleting={deletingId === notification.id}
-              />
-            ))}
-          </div>
-          <div className="flex items-center justify-center gap-4 pt-2">
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page <= 1}
-              className="rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Previous
-            </button>
-            <span className="text-sm text-gray-500">
-              Page {page} of {pages}
-            </span>
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.min(pages, p + 1))}
-              disabled={page >= pages}
-              className="rounded-md border border-gray-300 px-3 py-1 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Next
-            </button>
+          <div className="pt-2">
+            <Pagination page={page} totalPages={pages} onPageChange={setPage} />
           </div>
         </>
       )}

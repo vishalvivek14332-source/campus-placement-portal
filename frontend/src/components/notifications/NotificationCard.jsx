@@ -1,3 +1,6 @@
+import Badge from "../ui/Badge";
+import Button from "../ui/Button";
+
 function formatLabel(value) {
   return value?.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) ?? "—";
 }
@@ -40,9 +43,7 @@ export default function NotificationCard({ notification, onMarkAsRead, onDelete,
             </p>
             <p className="mt-0.5 text-sm text-gray-500">{notification.message}</p>
             <div className="mt-2 flex items-center gap-2 text-xs text-gray-400">
-              <span className="rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-600">
-                {formatLabel(notification.type)}
-              </span>
+              <Badge variant="secondary">{formatLabel(notification.type)}</Badge>
               <span>{notification.created_at ? new Date(notification.created_at).toLocaleString() : "—"}</span>
             </div>
           </div>
@@ -50,23 +51,13 @@ export default function NotificationCard({ notification, onMarkAsRead, onDelete,
 
         <div className="flex shrink-0 flex-col items-end gap-2">
           {!notification.is_read && (
-            <button
-              type="button"
-              onClick={() => onMarkAsRead?.(notification.id)}
-              disabled={isMarking}
-              className="text-xs font-medium text-indigo-600 hover:text-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
-            >
+            <Button variant="ghost" size="sm" onClick={() => onMarkAsRead?.(notification.id)} isLoading={isMarking}>
               {isMarking ? "Marking…" : "Mark as read"}
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
-            onClick={() => onDelete?.(notification.id)}
-            disabled={isDeleting}
-            className="text-xs font-medium text-red-600 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-60"
-          >
+          <Button variant="ghost" size="sm" className="text-red-600 hover:bg-red-50" onClick={() => onDelete?.(notification.id)} isLoading={isDeleting}>
             {isDeleting ? "Deleting…" : "Delete"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

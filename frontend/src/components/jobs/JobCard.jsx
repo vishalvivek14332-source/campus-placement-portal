@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 
+import Badge from "../ui/Badge";
+
 function formatSalary(job) {
   if (job.salary_min == null && job.salary_max == null) return null;
   if (job.salary_min != null && job.salary_max != null) {
@@ -35,15 +37,9 @@ export default function JobCard({ job }) {
           <h3 className="text-base font-semibold text-gray-900">{job.title}</h3>
           <p className="mt-0.5 text-sm text-gray-500">{job.company?.name ?? "Company"}</p>
         </div>
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-            job.status === "open"
-              ? "bg-green-50 text-green-700"
-              : "bg-gray-100 text-gray-600"
-          }`}
-        >
+        <Badge variant={job.status === "open" ? "success" : "secondary"} className="shrink-0">
           {job.status === "open" ? "Open" : "Closed"}
-        </span>
+        </Badge>
       </div>
 
       <dl className="mt-3 grid grid-cols-2 gap-2 text-sm text-gray-600">

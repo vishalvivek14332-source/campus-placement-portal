@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-const inputClass =
-  "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm " +
-  "focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
-const labelClass = "block text-sm font-medium text-gray-700";
+import Card from "../ui/Card";
+import Input from "../ui/Input";
+import Button from "../ui/Button";
+import Badge from "../ui/Badge";
 
 /**
  * SkillsCard — editable list of skill tags.
@@ -41,49 +41,29 @@ export default function SkillsCard({ skills = [], onChange }) {
   };
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-semibold text-gray-900">Skills</h2>
-      <p className="mt-1 text-sm text-gray-500">
-        Add the skills you want recruiters to see on your profile.
-      </p>
-
-      <div className="mt-4">
-        <label htmlFor="skill-input" className={labelClass}>
-          Add a skill
-        </label>
-        <div className="mt-1 flex gap-2">
-          <input
+    <Card title="Skills" subtitle="Add the skills you want recruiters to see on your profile.">
+      <div className="flex items-end gap-2">
+        <div className="flex-1">
+          <Input
             id="skill-input"
             type="text"
+            label="Add a skill"
             placeholder="e.g. React, Python, SQL"
-            className={inputClass}
+            helperText="Press Enter or comma to add a skill."
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={handleKeyDown}
           />
-          <button
-            type="button"
-            onClick={addSkill}
-            className="mt-1 shrink-0 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium
-                       text-white hover:bg-indigo-500 focus:outline-none focus:ring-2
-                       focus:ring-indigo-500 focus:ring-offset-2"
-          >
-            Add
-          </button>
         </div>
-        <p className="mt-1 text-xs text-gray-400">Press Enter or comma to add a skill.</p>
+        <Button type="button" onClick={addSkill}>
+          Add
+        </Button>
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {skills.length === 0 && (
-          <p className="text-sm text-gray-400">No skills added yet.</p>
-        )}
+        {skills.length === 0 && <p className="text-sm text-gray-400">No skills added yet.</p>}
         {skills.map((skill) => (
-          <span
-            key={skill}
-            className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1
-                       text-sm font-medium text-indigo-700"
-          >
+          <Badge key={skill} variant="info" className="gap-1">
             {skill}
             <button
               type="button"
@@ -93,9 +73,9 @@ export default function SkillsCard({ skills = [], onChange }) {
             >
               ×
             </button>
-          </span>
+          </Badge>
         ))}
       </div>
-    </section>
+    </Card>
   );
 }

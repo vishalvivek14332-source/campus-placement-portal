@@ -1,3 +1,8 @@
+import Card from "../ui/Card";
+import Skeleton from "../ui/Skeleton";
+import Alert from "../ui/Alert";
+import EmptyState from "../ui/EmptyState";
+
 /**
  * InterviewTimeline — derived milestone timeline: Scheduled, Completed,
  * Cancelled, Feedback Submitted.
@@ -25,22 +30,17 @@
 export default function InterviewTimeline({ interview, isLoading = false, error = null }) {
   if (isLoading) {
     return (
-      <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-900">Timeline</h2>
-        <div className="mt-3 space-y-2">
-          <div className="h-4 w-full animate-pulse rounded bg-gray-200" />
-          <div className="h-4 w-3/4 animate-pulse rounded bg-gray-200" />
-        </div>
-      </section>
+      <Card title="Timeline">
+        <Skeleton variant="text" lines={2} />
+      </Card>
     );
   }
 
   if (error) {
     return (
-      <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-900">Timeline</h2>
-        <p className="mt-2 text-sm text-red-600">{error}</p>
-      </section>
+      <Card title="Timeline">
+        <Alert variant="error">{error}</Alert>
+      </Card>
     );
   }
 
@@ -79,13 +79,11 @@ export default function InterviewTimeline({ interview, isLoading = false, error 
   ].filter((m) => m.done);
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-semibold text-gray-900">Timeline</h2>
-
+    <Card title="Timeline">
       {milestones.length === 0 ? (
-        <p className="mt-2 text-sm text-gray-400">No milestones yet.</p>
+        <EmptyState title="No milestones yet." />
       ) : (
-        <ol className="mt-4 space-y-4 border-l border-gray-200 pl-4">
+        <ol className="space-y-4 border-l border-gray-200 pl-4">
           {milestones.map((milestone) => (
             <li key={milestone.key} className="relative">
               <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-indigo-500" />
@@ -98,6 +96,6 @@ export default function InterviewTimeline({ interview, isLoading = false, error 
           ))}
         </ol>
       )}
-    </section>
+    </Card>
   );
 }

@@ -17,6 +17,7 @@ def create_app(config_name=None):
     import os
 
     app = Flask(__name__)
+    app.url_map.strict_slashes = False
 
     config_name = config_name or os.getenv("FLASK_ENV", "development")
     app.config.from_object(config_by_name.get(config_name, config_by_name["development"]))
@@ -26,6 +27,12 @@ def create_app(config_name=None):
     _register_blueprints(app)
     _register_error_handlers(app)
     _register_health_check(app)
+
+    with app.app_context():
+        try:
+            db.create_all()
+        except Exception:
+            pass
 
     return app
 

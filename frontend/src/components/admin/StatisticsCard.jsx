@@ -1,3 +1,7 @@
+import Card from "../ui/Card";
+import Skeleton from "../ui/Skeleton";
+import Alert from "../ui/Alert";
+
 /**
  * StatisticsCard — reusable stat tile.
  *
@@ -15,7 +19,7 @@
  */
 export default function StatisticsCard({ title, value, icon, isLoading = false, error = null }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+    <Card>
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium text-gray-500">{title}</p>
         {icon && (
@@ -25,13 +29,17 @@ export default function StatisticsCard({ title, value, icon, isLoading = false, 
         )}
       </div>
 
-      {isLoading && <div className="mt-2 h-8 w-16 animate-pulse rounded bg-gray-200" />}
+      {isLoading && <Skeleton variant="text" lines={1} className="mt-2 w-16" />}
 
-      {!isLoading && error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {!isLoading && error && (
+        <Alert variant="error" className="mt-2 px-2 py-1 text-xs">
+          {error}
+        </Alert>
+      )}
 
       {!isLoading && !error && (
         <p className="mt-1 text-2xl font-semibold text-gray-900">{value ?? "—"}</p>
       )}
-    </div>
+    </Card>
   );
 }

@@ -8,6 +8,13 @@ import * as interviewService from "../../services/interviewService";
 
 import InterviewDetailsCard from "../../components/interviews/InterviewDetailsCard";
 import InterviewTimeline from "../../components/interviews/InterviewTimeline";
+import Card from "../../components/ui/Card";
+import Input from "../../components/ui/Input";
+import Select from "../../components/ui/Select";
+import Textarea from "../../components/ui/Textarea";
+import Button from "../../components/ui/Button";
+import Spinner from "../../components/ui/Spinner";
+import Alert from "../../components/ui/Alert";
 
 function extractErrorMessage(err, fallback) {
   return (
@@ -17,11 +24,6 @@ function extractErrorMessage(err, fallback) {
     fallback
   );
 }
-
-const inputClass =
-  "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm " +
-  "focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
-const labelClass = "block text-sm font-medium text-gray-700";
 
 /**
  * InterviewDetails page — full interview view.
@@ -125,14 +127,18 @@ export default function InterviewDetails() {
   };
 
   if (isLoading) {
-    return <p className="mx-auto max-w-3xl px-4 py-8 text-sm text-gray-400">Loading interview…</p>;
+    return (
+      <div className="mx-auto flex max-w-3xl justify-center px-4 py-8">
+        <Spinner />
+      </div>
+    );
   }
 
   if (error) {
     return (
-      <p className="mx-auto max-w-3xl rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-        {error}
-      </p>
+      <div className="mx-auto max-w-3xl px-4 py-8">
+        <Alert variant="error">{error}</Alert>
+      </div>
     );
   }
 
@@ -145,107 +151,59 @@ export default function InterviewDetails() {
       <InterviewTimeline interview={interview} />
 
       {isCompany && (
-        <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-900">Actions</h2>
-          {cancelError && <p className="mt-2 text-sm text-red-600">{cancelError}</p>}
-          {completeError && <p className="mt-2 text-sm text-red-600">{completeError}</p>}
+        <Card title="Actions">
+          {cancelError && <Alert variant="error" className="mt-2">{cancelError}</Alert>}
+          {completeError && <Alert variant="error" className="mt-2">{completeError}</Alert>}
 
           <div className="mt-3 flex flex-wrap gap-3">
             <Link
               to={`/interviews/${interviewId}/edit`}
-              className={`rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 ${
-                isFrozen ? "pointer-events-none opacity-50" : ""
-              }`}
+              className={isFrozen ? "pointer-events-none opacity-50" : undefined}
             >
-              Edit
+              <Button variant="outline">Edit</Button>
             </Link>
-            <button
-              type="button"
-              onClick={handleCancel}
-              disabled={isFrozen || isCancelling}
-              className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-60"
-            >
+            <Button variant="danger" onClick={handleCancel} disabled={isFrozen} isLoading={isCancelling}>
               {isCancelling ? "Cancelling…" : "Cancel Interview"}
-            </button>
-            <button
-              type="button"
-              onClick={handleComplete}
-              disabled={isFrozen || isCompleting}
-              className="rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-60"
-            >
+            </Button>
+            <Button variant="success" onClick={handleComplete} disabled={isFrozen} isLoading={isCompleting}>
               {isCompleting ? "Completing…" : "Complete Interview"}
-            </button>
+            </Button>
           </div>
-        </section>
+        </Card>
       )}
 
       {isCompany && (
-        <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-900">Record Feedback</h2>
-
-          {feedbackError && <p className="mt-2 text-sm text-red-600">{feedbackError}</p>}
-          {feedbackSuccess && <p className="mt-2 text-sm text-green-600">Feedback recorded.</p>}
+        <Card title="Record Feedback">
+          {feedbackError && <Alert variant="error" className="mt-2">{feedbackError}</Alert>}
+          {feedbackSuccess && <Alert variant="success" className="mt-2">Feedback recorded.</Alert>}
 
           <form onSubmit={handleFeedbackSubmit(submitFeedback)} className="mt-4 space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="score" className={labelClass}>
-                  Score (0–10)
-                </label>
-                <input
-                  id="score"
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="10"
-                  className={inputClass}
-                  {...registerFeedback("score")}
-                />
-              </div>
-              <div>
-                <label htmlFor="result" className={labelClass}>
-                  Result
-                </label>
-                <input id="result" type="text" placeholder="pass / fail" className={inputClass} {...registerFeedback("result")} />
+              <Input id="score" type="number" step="0.1" min="0" max="10" label="Score (0–10)" {...registerFeedback("score")} />
+              <Input id="result" type="text" label="Result" placeholder="pass / fail" {...registerFeedback("result")} />
+              <div className="sm:col-span-2">
+                <Textarea id="feedback" label="Feedback" rows={3} {...registerFeedback("feedback")} />
               </div>
               <div className="sm:col-span-2">
-                <label htmlFor="feedback" className={labelClass}>
-                  Feedback
-                </label>
-                <textarea id="feedback" rows={3} className={inputClass} {...registerFeedback("feedback")} />
+                <Textarea id="internal_notes" label="Internal Notes" rows={2} {...registerFeedback("internal_notes")} />
               </div>
-              <div className="sm:col-span-2">
-                <label htmlFor="internal_notes" className={labelClass}>
-                  Internal Notes
-                </label>
-                <textarea id="internal_notes" rows={2} className={inputClass} {...registerFeedback("internal_notes")} />
-              </div>
-              <div>
-                <label htmlFor="application_status" className={labelClass}>
-                  Move Application To (optional)
-                </label>
-                <select id="application_status" className={inputClass} {...registerFeedback("application_status")}>
-                  <option value="">No change</option>
-                  <option value="selected">Selected</option>
-                  <option value="rejected">Rejected</option>
-                </select>
-              </div>
+              <Select id="application_status" label="Move Application To (optional)" {...registerFeedback("application_status")}>
+                <option value="">No change</option>
+                <option value="selected">Selected</option>
+                <option value="rejected">Rejected</option>
+              </Select>
             </div>
 
-            <button
-              type="submit"
-              disabled={isFeedbackSubmitting}
-              className="rounded-md bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
-            >
+            <Button type="submit" isLoading={isFeedbackSubmitting}>
               {isFeedbackSubmitting ? "Saving…" : "Save Feedback"}
-            </button>
+            </Button>
           </form>
-        </section>
+        </Card>
       )}
 
-      <button type="button" onClick={() => navigate(-1)} className="text-sm text-indigo-600 hover:text-indigo-500">
+      <Button variant="ghost" onClick={() => navigate(-1)}>
         ← Back
-      </button>
+      </Button>
     </div>
   );
 }

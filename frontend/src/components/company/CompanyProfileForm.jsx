@@ -3,12 +3,13 @@ import { useForm } from "react-hook-form";
 
 import * as companyService from "../../services/companyService";
 import CompanyLogoCard from "./CompanyLogoCard";
+import Card from "../ui/Card";
+import Input from "../ui/Input";
+import Textarea from "../ui/Textarea";
+import Button from "../ui/Button";
+import Alert from "../ui/Alert";
+import Skeleton from "../ui/Skeleton";
 
-const inputClass =
-  "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm " +
-  "focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
-const labelClass = "block text-sm font-medium text-gray-700";
-const errorClass = "mt-1 text-sm text-red-600";
 const URL_PATTERN = /^https?:\/\/.+\..+/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -104,168 +105,84 @@ export default function CompanyProfileForm() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12 text-sm text-gray-500">
-        Loading profile…
-      </div>
-    );
+    return <Skeleton variant="card" />;
   }
 
   if (loadError) {
-    return (
-      <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-        {loadError}
-      </div>
-    );
+    return <Alert variant="error">{loadError}</Alert>;
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
-      {saveError && (
-        <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-          {saveError}
-        </div>
-      )}
-      {saveSuccess && (
-        <div className="rounded-md bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">
-          Profile saved successfully.
-        </div>
-      )}
+      {saveError && <Alert variant="error">{saveError}</Alert>}
+      {saveSuccess && <Alert variant="success">Profile saved successfully.</Alert>}
 
       {/* ---- Company details ---- */}
-      <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-900">Company Details</h2>
-
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <Card title="Company Details">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label htmlFor="name" className={labelClass}>
-              Company Name
-            </label>
-            <input
+            <Input
               id="name"
               type="text"
-              className={inputClass}
+              label="Company Name"
+              error={errors.name?.message}
               {...register("name", { required: "Company name is required." })}
             />
-            {errors.name && <p className={errorClass}>{errors.name.message}</p>}
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="description" className={labelClass}>
-              Description
-            </label>
-            <textarea
-              id="description"
-              rows={4}
-              className={inputClass}
-              {...register("description")}
-            />
-            {errors.description && <p className={errorClass}>{errors.description.message}</p>}
+            <Textarea id="description" label="Description" rows={4} {...register("description")} />
           </div>
 
-          <div>
-            <label htmlFor="website" className={labelClass}>
-              Website
-            </label>
-            <input
-              id="website"
-              type="text"
-              placeholder="https://example.com"
-              className={inputClass}
-              {...register("website", {
-                pattern: { value: URL_PATTERN, message: "Enter a valid URL." },
-              })}
-            />
-            {errors.website && <p className={errorClass}>{errors.website.message}</p>}
-          </div>
+          <Input
+            id="website"
+            type="text"
+            label="Website"
+            placeholder="https://example.com"
+            error={errors.website?.message}
+            {...register("website", { pattern: { value: URL_PATTERN, message: "Enter a valid URL." } })}
+          />
 
-          <div>
-            <label htmlFor="industry" className={labelClass}>
-              Industry
-            </label>
-            <input
-              id="industry"
-              type="text"
-              className={inputClass}
-              {...register("industry")}
-            />
-            {errors.industry && <p className={errorClass}>{errors.industry.message}</p>}
-          </div>
+          <Input id="industry" type="text" label="Industry" {...register("industry")} />
 
-          <div>
-            <label htmlFor="company_size" className={labelClass}>
-              Company Size
-            </label>
-            <input
-              id="company_size"
-              type="text"
-              placeholder="e.g. 51-200 employees"
-              className={inputClass}
-              {...register("company_size")}
-            />
-            {errors.company_size && <p className={errorClass}>{errors.company_size.message}</p>}
-          </div>
+          <Input
+            id="company_size"
+            type="text"
+            label="Company Size"
+            placeholder="e.g. 51-200 employees"
+            {...register("company_size")}
+          />
 
-          <div>
-            <label htmlFor="headquarters" className={labelClass}>
-              Headquarters
-            </label>
-            <input
-              id="headquarters"
-              type="text"
-              placeholder="City, Country"
-              className={inputClass}
-              {...register("headquarters")}
-            />
-            {errors.headquarters && <p className={errorClass}>{errors.headquarters.message}</p>}
-          </div>
+          <Input
+            id="headquarters"
+            type="text"
+            label="Headquarters"
+            placeholder="City, Country"
+            {...register("headquarters")}
+          />
         </div>
-      </section>
+      </Card>
 
       {/* ---- Contact information ---- */}
-      <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-900">Contact Information</h2>
+      <Card title="Contact Information">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input
+            id="contact_email"
+            type="email"
+            label="Contact Email"
+            error={errors.contact_email?.message}
+            {...register("contact_email", {
+              pattern: { value: EMAIL_PATTERN, message: "Enter a valid email address." },
+            })}
+          />
 
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="contact_email" className={labelClass}>
-              Contact Email
-            </label>
-            <input
-              id="contact_email"
-              type="email"
-              className={inputClass}
-              {...register("contact_email", {
-                pattern: { value: EMAIL_PATTERN, message: "Enter a valid email address." },
-              })}
-            />
-            {errors.contact_email && <p className={errorClass}>{errors.contact_email.message}</p>}
-          </div>
-
-          <div>
-            <label htmlFor="contact_phone" className={labelClass}>
-              Contact Phone
-            </label>
-            <input
-              id="contact_phone"
-              type="tel"
-              className={inputClass}
-              {...register("contact_phone")}
-            />
-            {errors.contact_phone && <p className={errorClass}>{errors.contact_phone.message}</p>}
-          </div>
+          <Input id="contact_phone" type="tel" label="Contact Phone" {...register("contact_phone")} />
         </div>
-      </section>
+      </Card>
 
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="rounded-md bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm
-                   hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500
-                   focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <Button type="submit" isLoading={isSubmitting}>
         {isSubmitting ? "Saving…" : "Save Profile"}
-      </button>
+      </Button>
 
       {/* ---- Logo (uploads independently of the form above) ---- */}
       <CompanyLogoCard

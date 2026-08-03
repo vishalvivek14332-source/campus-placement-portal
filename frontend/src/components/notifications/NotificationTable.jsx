@@ -1,3 +1,7 @@
+import Badge from "../ui/Badge";
+import EmptyState from "../ui/EmptyState";
+import Pagination from "../ui/Pagination";
+
 function formatLabel(value) {
   return value?.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) ?? "—";
 }
@@ -45,8 +49,8 @@ export default function NotificationTable({ notifications = [], sortBy, onSortCh
         <tbody className="divide-y divide-gray-100">
           {notifications.length === 0 && (
             <tr>
-              <td colSpan={5} className="px-4 py-6 text-center text-sm text-gray-400">
-                No notifications found.
+              <td colSpan={5} className="px-4 py-6">
+                <EmptyState title="No notifications found." />
               </td>
             </tr>
           )}
@@ -58,13 +62,9 @@ export default function NotificationTable({ notifications = [], sortBy, onSortCh
               <td className="px-4 py-3 text-gray-600">{formatLabel(notification.type)}</td>
               <td className="px-4 py-3 font-medium text-gray-900">{notification.title}</td>
               <td className="px-4 py-3">
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                    notification.is_read ? "bg-gray-100 text-gray-600" : "bg-indigo-50 text-indigo-700"
-                  }`}
-                >
+                <Badge variant={notification.is_read ? "secondary" : "info"}>
                   {notification.is_read ? "Read" : "Unread"}
-                </span>
+                </Badge>
               </td>
               <td className="px-4 py-3 text-gray-600">
                 {notification.created_at ? new Date(notification.created_at).toLocaleString() : "—"}
@@ -74,26 +74,8 @@ export default function NotificationTable({ notifications = [], sortBy, onSortCh
         </tbody>
       </table>
 
-      <div className="flex items-center justify-between border-t border-gray-200 px-4 py-3 text-sm">
-        <button
-          type="button"
-          onClick={() => onPageChange?.(Math.max(1, page - 1))}
-          disabled={page <= 1}
-          className="rounded-md border border-gray-300 px-3 py-1 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Previous
-        </button>
-        <span className="text-gray-500">
-          Page {page} of {pages}
-        </span>
-        <button
-          type="button"
-          onClick={() => onPageChange?.(Math.min(pages, page + 1))}
-          disabled={page >= pages}
-          className="rounded-md border border-gray-300 px-3 py-1 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Next
-        </button>
+      <div className="border-t border-gray-200 px-4 py-3">
+        <Pagination page={page} totalPages={pages} onPageChange={onPageChange} />
       </div>
     </section>
   );

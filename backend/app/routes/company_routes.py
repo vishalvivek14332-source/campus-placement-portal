@@ -148,7 +148,7 @@ def get_my_profile_route():
 # PATCH /api/companies/me
 # ---------------------------------------------------------------------------
 
-@company_bp.patch("/me")
+@company_bp.route("/me", methods=["PATCH", "PUT"])
 @jwt_required()
 @company_required
 def update_profile_route():

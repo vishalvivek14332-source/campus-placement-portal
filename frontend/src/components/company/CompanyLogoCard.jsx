@@ -1,6 +1,9 @@
 import { useState } from "react";
 
 import * as companyService from "../../services/companyService";
+import Card from "../ui/Card";
+import Button from "../ui/Button";
+import Alert from "../ui/Alert";
 
 function extractErrorMessage(err, fallback) {
   return (
@@ -84,22 +87,9 @@ export default function CompanyLogoCard({ logoUrl = null, onChange }) {
   const displayUrl = previewUrl ?? logoUrl;
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-semibold text-gray-900">Company Logo</h2>
-      <p className="mt-1 text-sm text-gray-500">
-        Shown to students on your job postings and company profile.
-      </p>
-
-      {error && (
-        <div className="mt-3 rounded-md bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-      {success && (
-        <div className="mt-3 rounded-md bg-green-50 border border-green-200 px-4 py-2 text-sm text-green-700">
-          {success}
-        </div>
-      )}
+    <Card title="Company Logo" subtitle="Shown to students on your job postings and company profile.">
+      {error && <Alert variant="error" className="mt-3">{error}</Alert>}
+      {success && <Alert variant="success" className="mt-3">{success}</Alert>}
 
       <div className="mt-4 flex items-center gap-4">
         <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-gray-200 bg-gray-50">
@@ -120,33 +110,17 @@ export default function CompanyLogoCard({ logoUrl = null, onChange }) {
                        file:text-indigo-700 hover:file:bg-indigo-100"
           />
           <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={handleUpload}
-              disabled={!file || isSaving}
-              className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white
-                         shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2
-                         focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed
-                         disabled:opacity-60"
-            >
+            <Button type="button" onClick={handleUpload} disabled={!file} isLoading={isSaving}>
               {isSaving ? "Saving…" : "Upload"}
-            </button>
+            </Button>
             {logoUrl && (
-              <button
-                type="button"
-                onClick={handleRemove}
-                disabled={isSaving}
-                className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium
-                           text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2
-                           focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed
-                           disabled:opacity-60"
-              >
+              <Button type="button" variant="outline" onClick={handleRemove} disabled={isSaving}>
                 Remove
-              </button>
+              </Button>
             )}
           </div>
         </div>
       </div>
-    </section>
+    </Card>
   );
 }

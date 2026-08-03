@@ -1,3 +1,6 @@
+import Card from "../ui/Card";
+import Badge from "../ui/Badge";
+
 function formatSalary(job) {
   if (job.salary_min == null && job.salary_max == null) return "Not disclosed";
   if (job.salary_min != null && job.salary_max != null) {
@@ -24,7 +27,7 @@ export default function JobDetailsCard({ job }) {
   const eligibleDegrees = job.eligible_degrees ?? job.eligible_degrees_list ?? [];
 
   return (
-    <article className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+    <Card>
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold text-gray-900">{job.title}</h1>
@@ -32,13 +35,9 @@ export default function JobDetailsCard({ job }) {
             {job.company?.name ?? "Company"} · {job.location ?? "—"}
           </p>
         </div>
-        <span
-          className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
-            job.status === "open" ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-600"
-          }`}
-        >
+        <Badge variant={job.status === "open" ? "success" : "secondary"} className="shrink-0">
           {job.status === "open" ? "Open" : "Closed"}
-        </span>
+        </Badge>
       </div>
 
       <div className="mt-5">
@@ -107,6 +106,6 @@ export default function JobDetailsCard({ job }) {
           </div>
         </dl>
       </div>
-    </article>
+    </Card>
   );
 }
