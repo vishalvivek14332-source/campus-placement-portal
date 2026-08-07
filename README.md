@@ -141,12 +141,12 @@ pytest
 
 ## Status & Completed Modules
 
-- [x] ✅ **User Authentication & Authorization** (Student / Company / Admin roles)
-- [x] ✅ **Student Profile & Resume Management**
-- [x] ✅ **Company Profile & Job Posting Workflows**
-- [x] ✅ **Job Application & Status Tracking Engine**
-- [x] ✅ **Interview Scheduling & Notification Management**
-- [x] ✅ **Admin Oversight & Analytics Dashboards**
+-  ✅ **User Authentication & Authorization** (Student / Company / Admin roles)
+-  ✅ **Student Profile & Resume Management**
+-  ✅ **Company Profile & Job Posting Workflows**
+-  ✅ **Job Application & Status Tracking Engine**
+-  ✅ **Interview Scheduling & Notification Management**
+-  ✅ **Admin Oversight & Analytics Dashboards**
 
 ## License
 
