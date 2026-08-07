@@ -18,13 +18,6 @@ const TABS = [
  * and interviews. Purely presentational: AdminDashboard fetches each
  * list and passes it down along with its own loading/error state.
  *
- * NOTE: the "applications" tab has no backing data — the existing
- * applicationService only exposes listMyApplications() (student-
- * scoped) and listCompanyApplications() (company-scoped); there is no
- * admin-wide applications endpoint wrapped in the service layer. That
- * tab renders the `applicationsError` message passed in rather than a
- * fabricated list.
- *
  * @param {{
  *   jobs?: object[], jobsLoading?: boolean, jobsError?: string|null,
  *   applications?: object[], applicationsLoading?: boolean, applicationsError?: string|null,

@@ -66,6 +66,7 @@ def _register_blueprints(app):
     from app.routes.application_routes import application_bp
     from app.routes.interview_routes import interview_bp
     from app.routes.notification_routes import notification_bp
+    from app.routes.admin_routes import admin_bp
     app.register_blueprint(auth_bp,        url_prefix="/api/auth")
     app.register_blueprint(student_bp,     url_prefix="/api/students")
     app.register_blueprint(company_bp,     url_prefix="/api/companies")
@@ -73,6 +74,8 @@ def _register_blueprints(app):
     app.register_blueprint(application_bp, url_prefix="/api/applications")
     app.register_blueprint(interview_bp,   url_prefix="/api/interviews")
     app.register_blueprint(notification_bp, url_prefix="/api/notifications")
+    app.register_blueprint(admin_bp,        url_prefix="/api/admin")
+
 
 
 def _register_error_handlers(app):

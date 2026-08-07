@@ -32,6 +32,10 @@ export const ENDPOINTS = Object.freeze({
     ME: "/companies/me",
     DASHBOARD: "/companies/me/dashboard",
     byId: (companyId) => `/companies/${companyId}`,
+    verify: (companyId) => `/companies/${companyId}/verify`,
+    unverify: (companyId) => `/companies/${companyId}/unverify`,
+    activate: (companyId) => `/companies/${companyId}/activate`,
+    deactivate: (companyId) => `/companies/${companyId}/deactivate`,
   },
 
   JOBS: {
@@ -61,5 +65,9 @@ export const ENDPOINTS = Object.freeze({
     ADMIN_SEARCH: "/notifications/admin/notifications",
     byId: (notificationId) => `/notifications/${notificationId}`,
     read: (notificationId) => `/notifications/${notificationId}/read`,
+  },
+
+  ADMIN: {
+    STATS: "/admin/stats",
   },
 });

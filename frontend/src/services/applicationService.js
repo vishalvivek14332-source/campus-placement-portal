@@ -9,6 +9,11 @@ export function listMyApplications(params = {}) {
   return api.get(ENDPOINTS.APPLICATIONS.BASE, { params });
 }
 
+export function searchApplications(params = {}) {
+  return api.get(ENDPOINTS.APPLICATIONS.BASE, { params });
+}
+
+
 export function listCompanyApplications(params = {}) {
   return api.get(ENDPOINTS.APPLICATIONS.COMPANY, { params });
 }
