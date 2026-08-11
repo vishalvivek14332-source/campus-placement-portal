@@ -29,6 +29,9 @@ gunicorn==22.0.0
 
 # --- Utilities ---
 email-validator==2.1.1
+Flask-SocketIO==5.3.6
+python-socketio==5.11.2
+reportlab==4.2.2
 
 # --- Testing ---
 pytest==8.2.2

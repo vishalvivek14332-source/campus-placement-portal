@@ -192,10 +192,12 @@ def update_profile(user_id: int, data: dict) -> dict:
         if field in data:
             setattr(user, field, data[field])
 
-    # Student-level personal fields
+    # Student-level fields
     STUDENT_FIELDS = (
         "date_of_birth", "gender", "about",
         "address", "city", "state", "pincode",
+        "department", "degree", "specialization", "batch_year",
+        "cgpa", "backlogs", "github_url", "linkedin_url", "portfolio_url",
     )
     for field in STUDENT_FIELDS:
         if field in data:

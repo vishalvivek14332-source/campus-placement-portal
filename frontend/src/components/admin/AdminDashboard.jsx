@@ -181,13 +181,71 @@ export default function AdminDashboard() {
   const scheduledInterviews = adminStats?.interviews?.scheduled ?? 0;
   const placementRate = adminStats?.placements?.placement_rate ?? 0;
 
+  const [exportingType, setExportingType] = useState(null);
+
+  const handleExportData = async (recordType) => {
+    try {
+      setExportingType(recordType);
+      const response = await adminService.exportAdminData(recordType);
+      const blob = new Blob([response.data], { type: "text/csv;charset=utf-8;" });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `Placement_Cell_Export_${recordType}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      alert(`Failed to export ${recordType} data records.`);
+    } finally {
+      setExportingType(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      {user && (
-        <p className="text-sm text-gray-500">
-          Welcome back, {user.first_name ?? "Admin"}. Overview of live recruitment operations and platform analytics.
-        </p>
-      )}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50/80 to-indigo-50/80 p-4">
+        <div>
+          <h2 className="text-base font-semibold text-gray-900">Administrative Reports & Data Export</h2>
+          <p className="text-xs text-gray-500">Download formatted CSV records for placement audits and institutional reporting.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => handleExportData("placements")}
+            disabled={exportingType === "placements"}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-medium text-indigo-700 shadow-sm hover:bg-indigo-50 disabled:opacity-50"
+          >
+            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            {exportingType === "placements" ? "Exporting..." : "Export Placements CSV"}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleExportData("applications")}
+            disabled={exportingType === "applications"}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-medium text-indigo-700 shadow-sm hover:bg-indigo-50 disabled:opacity-50"
+          >
+            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            {exportingType === "applications" ? "Exporting..." : "Export Pipeline CSV"}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleExportData("companies")}
+            disabled={exportingType === "companies"}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-medium text-indigo-700 shadow-sm hover:bg-indigo-50 disabled:opacity-50"
+          >
+            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            {exportingType === "companies" ? "Exporting..." : "Export Companies CSV"}
+          </button>
+        </div>
+      </div>
 
       {/* ---- Top-level stat tiles ---- */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">

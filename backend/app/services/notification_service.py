@@ -38,10 +38,42 @@ from typing import Optional
 
 from sqlalchemy import or_, case
 
-from app.extensions import db
+from app.extensions import db, socketio
 from app.models.notification import Notification
 from app.models.user import User
 from app.models.enums import NotificationType
+
+
+def create_notification(
+    user_id: int,
+    title: str,
+    message: str,
+    notification_type: str = "general",
+    reference_id: Optional[int] = None,
+    reference_type: Optional[str] = None,
+) -> dict:
+    """
+    Create a new notification, persist it to the database, and emit a live WebSocket event.
+    """
+    ntype = _coerce_notification_type(notification_type) or NotificationType.GENERAL
+    notification = Notification(
+        user_id=user_id,
+        title=title,
+        message=message,
+        type=ntype,
+        reference_id=reference_id,
+        reference_type=reference_type,
+    )
+    db.session.add(notification)
+    db.session.commit()
+
+    notification_dict = notification.to_dict()
+    try:
+        socketio.emit("new_notification", notification_dict, room=f"user_{user_id}")
+    except Exception:
+        pass  # Graceful fallback if socket context is inactive
+
+    return notification_dict
 
 
 # ---------------------------------------------------------------------------

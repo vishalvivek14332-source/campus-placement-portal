@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useAuth } from "../../hooks/useAuth";
 import { ROLES } from "../../utils/constants";
+import { extractErrorMessage } from "../../utils/errorUtils";
 import * as notificationService from "../../services/notificationService";
 
 import NotificationFilters from "../../components/notifications/NotificationFilters";
@@ -13,15 +14,6 @@ import Spinner from "../../components/ui/Spinner";
 import Alert from "../../components/ui/Alert";
 import EmptyState from "../../components/ui/EmptyState";
 import Pagination from "../../components/ui/Pagination";
-
-function extractErrorMessage(err, fallback) {
-  return (
-    err?.response?.data?.message ||
-    (typeof err?.response?.data?.error === "string" ? err.response.data.error : null) ||
-    err?.message ||
-    fallback
-  );
-}
 
 /** Converts an HTML date input value ("YYYY-MM-DD") to a start/end-of-day ISO datetime. */
 function toIsoRangeBound(dateValue, endOfDay) {

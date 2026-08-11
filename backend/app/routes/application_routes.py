@@ -240,3 +240,55 @@ def search_applications_route():
 
     return success_response(data=result)
 
+
+# ---------------------------------------------------------------------------
+# GET /api/applications/<id>/offer-letter   —   download PDF offer letter
+# ---------------------------------------------------------------------------
+
+@application_bp.get("/<int:application_id>/offer-letter")
+@jwt_required()
+def download_offer_letter_route(application_id: int):
+    """Generate and download official PDF offer letter for SELECTED applications."""
+    from flask import Response
+    from app.models.application import Application
+    from app.models.student import Student
+    from app.models.job import Job
+    from app.models.company import Company
+    from app.models.user import User
+    from app.utils.pdf_generator import generate_offer_letter_pdf
+
+    app_obj = Application.query.get(application_id)
+    if not app_obj:
+        return not_found(f"Application #{application_id} not found.")
+
+    if str(app_obj.status.value if hasattr(app_obj.status, 'value') else app_obj.status).lower() != "selected":
+        return bad_request("Offer letters are only generated for applications in 'selected' status.")
+
+    student = Student.query.get(app_obj.student_id)
+    job = Job.query.get(app_obj.job_id)
+    company = Company.query.get(job.company_id) if job else None
+    student_user = User.query.get(student.user_id) if student else None
+
+    # Check authorization
+    uid = _uid()
+    role = _role()
+    is_owner_student = student and student.user_id == uid
+    is_owner_company = company and company.user_id == uid
+    is_admin = role == "admin"
+
+    if not (is_owner_student or is_owner_company or is_admin):
+        return forbidden("You are not authorized to download this offer letter.")
+
+    pdf_bytes = generate_offer_letter_pdf(app_obj, student, job, company, student_user)
+
+    filename = f"Offer_Letter_App_{application_id}.pdf"
+    return Response(
+        pdf_bytes,
+        mimetype="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}",
+            "Content-Type": "application/pdf",
+        },
+    )
+
+

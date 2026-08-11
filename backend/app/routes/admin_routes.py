@@ -102,3 +102,85 @@ def get_admin_stats_route():
         return success_response(data=stats)
     except Exception as exc:
         return server_error(f"Failed to retrieve administrative statistics: {str(exc)}")
+
+
+# ---------------------------------------------------------------------------
+# GET /api/admin/export/<record_type>   —   Export placement data (CSV/Excel)
+# ---------------------------------------------------------------------------
+
+@admin_bp.get("/export/<string:record_type>")
+@jwt_required()
+@admin_required
+def export_admin_data_route(record_type: str):
+    """
+    Export administrative records (placements, applications, companies) as downloadable CSV.
+    """
+    import csv
+    import io
+    from flask import Response
+    from app.utils.responses import bad_request
+
+    record_type = record_type.lower()
+    if record_type not in ("placements", "applications", "companies"):
+        return bad_request("Invalid export record type. Must be 'placements', 'applications', or 'companies'.")
+
+    output = io.StringIO()
+    # Write UTF-8 BOM so Excel opens CSV with proper encoding
+    output.write("\ufeff")
+    writer = csv.writer(output)
+
+    if record_type == "placements":
+        writer.writerow(["Application ID", "Student Name", "Roll Number", "Department", "CGPA", "Company", "Job Title", "Compensation (CTC)", "Applied Date"])
+        selected_apps = Application.query.filter_by(status=ApplicationStatus.SELECTED).all()
+        for app_obj in selected_apps:
+            student = Student.query.get(app_obj.student_id)
+            job = Job.query.get(app_obj.job_id)
+            company = Company.query.get(job.company_id) if job else None
+            student_user = User.query.get(student.user_id) if student else None
+
+            s_name = f"{getattr(student_user, 'first_name', '')} {getattr(student_user, 'last_name', '')}".strip()
+            roll = getattr(student, 'roll_number', '')
+            dept = getattr(student, 'department', '')
+            cgpa = getattr(student, 'cgpa', '')
+            comp_name = getattr(company, 'name', '')
+            j_title = getattr(job, 'title', '')
+            ctc = getattr(job, 'package_ctc', None) or getattr(job, 'salary', '') or 'N/A'
+            created = app_obj.created_at.strftime("%Y-%m-%d %H:%M") if app_obj.created_at else ''
+
+            writer.writerow([app_obj.id, s_name, roll, dept, cgpa, comp_name, j_title, ctc, created])
+
+    elif record_type == "applications":
+        writer.writerow(["Application ID", "Student Name", "Roll Number", "Company", "Job Title", "Status", "Applied Date"])
+        apps = Application.query.all()
+        for app_obj in apps:
+            student = Student.query.get(app_obj.student_id)
+            job = Job.query.get(app_obj.job_id)
+            company = Company.query.get(job.company_id) if job else None
+            student_user = User.query.get(student.user_id) if student else None
+
+            s_name = f"{getattr(student_user, 'first_name', '')} {getattr(student_user, 'last_name', '')}".strip()
+            roll = getattr(student, 'roll_number', '')
+            comp_name = getattr(company, 'name', '')
+            j_title = getattr(job, 'title', '')
+            status_val = app_obj.status.value if hasattr(app_obj.status, 'value') else str(app_obj.status)
+            created = app_obj.created_at.strftime("%Y-%m-%d %H:%M") if app_obj.created_at else ''
+
+            writer.writerow([app_obj.id, s_name, roll, comp_name, j_title, status_val, created])
+
+    elif record_type == "companies":
+        writer.writerow(["Company ID", "Company Name", "HR Name", "HR Email", "Website", "Verified", "Active Jobs"])
+        companies = Company.query.filter(Company.deleted_at.is_(None)).all()
+        for comp in companies:
+            job_count = Job.query.filter_by(company_id=comp.id, deleted_at=None).count()
+            writer.writerow([comp.id, comp.name, comp.hr_name, comp.hr_email, comp.website or '', comp.is_verified, job_count])
+
+    csv_data = output.getvalue()
+    filename = f"placement_cell_export_{record_type}.csv"
+    return Response(
+        csv_data,
+        mimetype="text/csv",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}",
+            "Content-Type": "text/csv; charset=utf-8",
+        },
+    )

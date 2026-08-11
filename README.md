@@ -9,16 +9,17 @@ A comprehensive full-stack web application designed for managing end-to-end camp
 - **Company & Job Management**: Company profiles, job posting creation, eligibility criteria, and job lifecycle management.
 - **Application Tracking System**: Streamlined job application submission, status workflows, shortlisting, and candidate tracking.
 - **Interview Scheduling**: Interview slot management, scheduling, candidate notification, and feedback recording.
-- **Notification System**: Real-time / in-app notifications for placement updates, application status changes, and interview calls.
-- **Admin Dashboard & Analytics**: Placement cell control center with live platform metrics, placement rate analytics, visual application pipelines, and interactive company verification controls.
+- **Live Real-Time WebSocket Notifications**: Instant push notification dispatching via Socket.IO for application status changes and interview alerts.
+- **Dynamic PDF Offer Letter Generator**: Automated ReportLab PDF offer letter generation for candidates selected in placement drives.
+- **Admin Dashboard & Data Export Utilities**: Placement cell control center with live platform metrics, placement rate analytics, visual application pipelines, interactive company verification controls, and UTF-8 BOM CSV data export capabilities.
 
 ## Tech Stack
 
 | Layer     | Technology                                                        |
 |-----------|--------------------------------------------------------------------|
-| Frontend  | React.js (Vite), Tailwind CSS, React Router, Axios                |
-| Backend   | Flask, Flask-SQLAlchemy, Flask-JWT-Extended, Flask-CORS, Flask-Migrate, Marshmallow |
-| Database  | MySQL 8.x                                                          |
+| Frontend  | React.js (Vite), Tailwind CSS, React Router, Socket.IO Client, Axios |
+| Backend   | Flask, Flask-SocketIO, ReportLab, Flask-SQLAlchemy, Flask-JWT-Extended, Flask-CORS, Flask-Migrate, Marshmallow |
+| Database  | MySQL 8.x / SQLite (testing)                                      |
 
 ## API Blueprints & Modules
 
@@ -28,10 +29,10 @@ A comprehensive full-stack web application designed for managing end-to-end camp
 | **Students** | `/api/students` | Student / Admin | Profile management, academic details, resume upload |
 | **Companies** | `/api/companies` | Company / Admin | Company profiles, verification queue, account activation |
 | **Jobs** | `/api/jobs` | All Roles | Job posting creation, search, filtering, eligibility checks |
-| **Applications** | `/api/applications` | All Roles | Application submission, status transitions, admin search |
+| **Applications** | `/api/applications` | All Roles | Application submission, status transitions, PDF offer letter downloads |
 | **Interviews** | `/api/interviews` | All Roles | Interview slot scheduling, status completion, feedback |
-| **Notifications** | `/api/notifications` | All Roles | User notifications, mark as read, admin broadcast search |
-| **Admin** | `/api/admin` | Admin Only | System-wide statistics, placement analytics, platform metrics |
+| **Notifications** | `/api/notifications` | All Roles | Real-time WebSocket push notifications, mark as read, admin search |
+| **Admin** | `/api/admin` | Admin Only | System-wide statistics, placement analytics, CSV data exports |
 
 ## Project Structure
 
@@ -39,19 +40,20 @@ A comprehensive full-stack web application designed for managing end-to-end camp
 campus-placement-portal/
 ├── backend/
 │   ├── app/
-│   │   ├── __init__.py          # App factory (create_app)
+│   │   ├── __init__.py          # App factory (create_app + SocketIO init)
 │   │   ├── config.py            # Env-driven config classes
-│   │   ├── extensions.py        # db, migrate, jwt, cors, ma instances
+│   │   ├── extensions.py        # db, migrate, jwt, cors, ma, socketio instances
 │   │   ├── models/               # SQLAlchemy ORM models (User, Student, Company, Job, Application, Interview, Notification)
 │   │   ├── routes/               # REST API blueprints (Auth, Student, Company, Job, Application, Interview, Notification, Admin)
 │   │   ├── schemas/              # Marshmallow serialization/validation schemas
-│   │   └── utils/                # Auth decorators, file handlers (resumes/documents), response helpers
+│   │   ├── socket_events.py     # SocketIO connection & room event handlers
+│   │   └── utils/                # Auth decorators, pdf_generator (ReportLab), file handlers, response helpers
 │   ├── migrations/               # Flask-Migrate / Alembic database migrations
-│   ├── tests/                    # Pytest test suite (includes test_admin.py, test_application.py, etc.)
+│   ├── tests/                    # Pytest test suite (399 unit & integration tests)
 │   ├── .env.example
 │   ├── create_db.sql             # MySQL bootstrap script
 │   ├── requirements.txt
-│   ├── run.py                    # Local development server entrypoint
+│   ├── run.py                    # Local development server entrypoint (socketio.run)
 │   └── wsgi.py                   # Production WSGI entrypoint (gunicorn)
 ├── frontend/
 │   ├── public/
@@ -59,7 +61,7 @@ campus-placement-portal/
 │   │   ├── api/                  # Axios configuration & API endpoint paths
 │   │   ├── components/           # Reusable UI components (admin, auth, student, company, jobs, applications, interviews, notifications, tables, forms)
 │   │   ├── context/               # React Context providers (AuthContext, etc.)
-│   │   ├── hooks/                 # Custom React hooks
+│   │   ├── hooks/                 # Custom React hooks (useAuth, useSocket, usePagination)
 │   │   ├── layouts/               # Dashboard and public page layouts
 │   │   ├── pages/                 # Route components (Student, Company, Admin, Auth, Jobs, Applications, Interviews, Notifications)
 │   │   ├── routes/                # Protected routes & role-based navigation router
@@ -105,11 +107,11 @@ mysql -u root -p < create_db.sql
 # Run database migrations
 flask db upgrade
 
-# Run local development server
+# Run local development server (HTTP + WebSockets)
 python run.py
 ```
 
-The API server will run at `http://localhost:5000`. A health check endpoint is available at `GET /api/health`.
+The API & WebSocket server will run at `http://localhost:5000`. A health check endpoint is available at `GET /api/health`.
 
 ## Frontend Setup
 
@@ -141,12 +143,12 @@ pytest
 
 ## Status & Completed Modules
 
--  ✅ **User Authentication & Authorization** (Student / Company / Admin roles)
--  ✅ **Student Profile & Resume Management**
--  ✅ **Company Profile & Job Posting Workflows**
--  ✅ **Job Application & Status Tracking Engine**
--  ✅ **Interview Scheduling & Notification Management**
--  ✅ **Admin Oversight & Analytics Dashboards**
+- [x] ✅ **User Authentication & Authorization** (Student / Company / Admin roles)
+- [x] ✅ **Student Profile & Resume Management**
+- [x] ✅ **Company Profile & Job Posting Workflows**
+- [x] ✅ **Job Application & Status Tracking Engine**
+- [x] ✅ **Interview Scheduling & Notification Management**
+- [x] ✅ **Admin Oversight & Analytics Dashboards**
 
 ## License
 

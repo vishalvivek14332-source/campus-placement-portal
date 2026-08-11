@@ -2,16 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import * as jobService from "../../services/jobService";
+import { extractErrorMessage } from "../../utils/errorUtils";
 import JobForm from "../../components/jobs/JobForm";
-
-function extractErrorMessage(err, fallback) {
-  return (
-    err?.response?.data?.message ||
-    (typeof err?.response?.data?.error === "string" ? err.response.data.error : null) ||
-    err?.message ||
-    fallback
-  );
-}
 
 /**
  * CreateJob page — post a new job posting.

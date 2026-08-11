@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import * as studentService from "../../services/studentService";
+import { extractErrorMessage } from "../../utils/errorUtils";
 import AcademicInfoCard from "./AcademicInfoCard";
 import SkillsCard from "./SkillsCard";
 import ResumeCard from "./ResumeCard";
@@ -12,15 +13,6 @@ import Alert from "../ui/Alert";
 import Skeleton from "../ui/Skeleton";
 
 const URL_PATTERN = /^https?:\/\/.+\..+/;
-
-function extractErrorMessage(err, fallback) {
-  return (
-    err?.response?.data?.message ||
-    (typeof err?.response?.data?.error === "string" ? err.response.data.error : null) ||
-    err?.message ||
-    fallback
-  );
-}
 
 /**
  * StudentProfileForm — loads the student's existing profile and lets

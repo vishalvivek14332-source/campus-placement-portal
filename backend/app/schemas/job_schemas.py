@@ -66,7 +66,12 @@ _DEGREE_LIST_MAX             = 20
 # ---------------------------------------------------------------------------
 
 def _strip_all(data: dict) -> dict:
-    return {k: v.strip() if isinstance(v, str) else v for k, v in data.items()}
+    if not isinstance(data, dict):
+        return data
+    return {
+        k: (v.strip() if v.strip() != "" else None) if isinstance(v, str) else v
+        for k, v in data.items()
+    }
 
 
 def _now_utc() -> datetime:
@@ -285,8 +290,12 @@ class CreateJobSchema(Schema):
 
     @validates("application_deadline")
     def deadline_in_future(self, value):
-        if value is not None and value <= _now_utc():
-            raise ValidationError("application_deadline must be a future date/time.")
+        if value is not None:
+            now = _now_utc()
+            if value.tzinfo is None:
+                now = now.replace(tzinfo=None)
+            if value <= now:
+                raise ValidationError("application_deadline must be a future date/time.")
 
     @validates("expected_joining_date")
     def joining_date_valid(self, value):
@@ -475,8 +484,12 @@ class UpdateJobSchema(Schema):
 
     @validates("application_deadline")
     def deadline_in_future(self, value):
-        if value is not None and value <= _now_utc():
-            raise ValidationError("application_deadline must be a future date/time.")
+        if value is not None:
+            now = _now_utc()
+            if value.tzinfo is None:
+                now = now.replace(tzinfo=None)
+            if value <= now:
+                raise ValidationError("application_deadline must be a future date/time.")
 
     @validates("expected_joining_date")
     def joining_date_valid(self, value):
@@ -612,6 +625,25 @@ class SearchJobSchema(PaginationSchema):
         load_default="desc",
         validate=validate.OneOf(["asc", "desc"]),
     )
+
+    @pre_load
+    def map_sort_aliases(self, data, **kwargs):
+        if not isinstance(data, dict):
+            return data
+        data = _strip_all(data)
+        sort_by = data.get("sort_by")
+        if sort_by == "newest":
+            data["sort_by"] = "created_at"
+            data.setdefault("sort_order", "desc")
+        elif sort_by == "oldest":
+            data["sort_by"] = "created_at"
+            data["sort_order"] = "asc"
+        elif sort_by == "deadline":
+            data["sort_by"] = "application_deadline"
+            data.setdefault("sort_order", "asc")
+        elif sort_by == "company_name":
+            data["sort_by"] = "title"
+        return data
 
     @validates_schema
     def ctc_filter_range(self, data, **kwargs):

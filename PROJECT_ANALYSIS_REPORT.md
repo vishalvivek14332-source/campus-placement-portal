@@ -14,13 +14,16 @@ The architecture prioritizes security, auditability, and data integrity. Key tec
 - **Strict Role-Based Access Control (RBAC)** enforced via custom Flask decorators and JSON Web Tokens (JWT).
 - **State Machine Application Lifecycle** ensuring valid transitions across recruitment stages.
 - **Real-Time Admin Analytics & Verification Engine** delivering actionable placement metrics and verification controls.
-- **100% Automated Test Pass Rate** across 395 backend unit and integration test cases.
+- **100% Automated Test Pass Rate** across 399 backend unit and integration test cases.
+- **Live WebSocket Push Notifications** powering real-time alerts via Socket.IO.
+- **Dynamic PDF Offer Letter Generator** using ReportLab for selected candidate placement drives.
+- **Administrative Data Export Utilities** generating multi-format CSV reports for institutional records.
 
 ---
 
 ## 1. System Architecture & Component Design
 
-The platform follows a clean separation of concerns, decoupling the presentation layer (Vite + React) from backend micro-services (Flask REST API) and persistent storage (MySQL 8.x / SQLite).
+The platform follows a clean separation of concerns, decoupling the presentation layer (Vite + React) from backend micro-services (Flask REST API + SocketIO) and persistent storage (MySQL 8.x / SQLite).
 
 ### High-Level Architecture Diagram
 
@@ -28,16 +31,16 @@ The platform follows a clean separation of concerns, decoupling the presentation
 flowchart TD
     subgraph Client ["Frontend Layer (React.js + Vite)"]
         UI["User Interface (Tailwind CSS)"]
-        State["React Context & Hooks (useAuth)"]
-        APIClient["Axios Client (Base /api Interceptors)"]
+        State["React Context & Hooks (useAuth, useSocket)"]
+        APIClient["Axios Client & Socket.IO Client"]
         UI --> State
         State --> APIClient
     end
 
-    subgraph API ["Backend API Layer (Flask App Factory)"]
-        Router["Blueprint Routers (/api/*)"]
+    subgraph API ["Backend API Layer (Flask App Factory + SocketIO)"]
+        Router["Blueprint Routers (/api/*) & Socket Events"]
         Middleware["JWT & Role Guards (@admin_required, @company_required)"]
-        Services["Service Layer (Business Logic Engine)"]
+        Services["Service Layer (Business Logic & PDF Engine)"]
         Schemas["Marshmallow Schemas (Input Validation)"]
         Router --> Middleware
         Middleware --> Schemas
@@ -53,7 +56,7 @@ flowchart TD
         ORM --> MySQL
     end
 
-    APIClient <-->|"HTTP / JSON (Bearer JWT)"| Router
+    APIClient <-->|"HTTP / JSON (Bearer JWT) & WebSockets"| Router
 ```
 
 ---
@@ -183,15 +186,16 @@ stateDiagram-v2
 - **Slot Management**: Organizes round numbers (e.g. Technical Round 1, HR Round), meeting links, venue locations, and interviewers.
 - **Automated Triggering**: Scheduling an interview automatically transitions parent application status to `INTERVIEW_SCHEDULED` and triggers a system notification to the candidate.
 
-### 4.5 Notification Engine (`/api/notifications`)
-- In-app notification queue dispatching alerts upon status changes, interview announcements, and company verification approvals.
+### 4.5 Real-Time WebSocket Notification Engine (`/api/notifications` & SocketIO)
+- Socket.IO connection manager allowing authenticated users to subscribe to private notification rooms (`user_<id>`).
+- Emits real-time `new_notification` events upon status changes, interview announcements, and company verification approvals.
 
-### 4.6 Admin Oversight & Analytics (`/api/admin`)
-- **Endpoints**: `GET /api/admin/stats` calculates platform metrics dynamically:
-  - Total students & placement selection rate.
-  - Active jobs vs. closed postings.
-  - Interactive company verification queue with instant approve/reject actions.
-  - Full application pipeline distribution breakdown.
+### 4.6 PDF Offer Letter Generator (`/api/applications/<id>/offer-letter`)
+- Dynamic ReportLab document builder rendering official placement cell offer letters with candidate credentials, designation, CTC, location, and digital verification seal for `SELECTED` applications.
+
+### 4.7 Admin Oversight, Analytics & Data Export (`/api/admin`)
+- **Endpoints**: `GET /api/admin/stats` calculates platform metrics dynamically.
+- **CSV Data Export**: `GET /api/admin/export/<record_type>` streams UTF-8 BOM CSV files for placements, application pipeline logs, and company directories.
 
 ---
 
@@ -210,8 +214,9 @@ The backend is validated via Pytest using isolated in-memory testing database co
 | `test_notification.py` | Alert generation, read/unread states, broadcast | 28 | PASSED |
 | `test_admin.py` | Admin analytics payload, role access restriction | 3 | PASSED |
 | `test_models.py` | ORM methods, password hashing, soft delete mixins | 5 | PASSED |
+| `test_advanced_features.py` | WebSockets, PDF Offer Letters, Admin CSV Exports | 4 | PASSED |
 | `test_health.py` | System health check endpoint | 0 | PASSED |
-| **Total** | **Full System Integration & Unit Suite** | **395** | **100% PASS** |
+| **Total** | **Full System Integration & Unit Suite** | **399** | **100% PASS** |
 
 ---
 
@@ -246,9 +251,6 @@ The backend is validated via Pytest using isolated in-memory testing database co
 
 ---
 
-## Conclusion & Recommendations
+## Conclusion
 
-The **Campus Placement Portal** is fully operational, secure, and thoroughly tested. Future enhancements could include:
-1. **WebSocket Integration**: Upgrade notification polling to real-time WebSockets.
-2. **Automated Offer Letter Generation**: PDF offer letter generation upon application `SELECTED` state transition.
-3. **Export Reports**: CSV/Excel export for placement cell administrative records.
+The **Campus Placement Portal** is fully operational, secure, thoroughly tested, and equipped with real-time WebSockets, PDF offer letters, and administrative data export capabilities.

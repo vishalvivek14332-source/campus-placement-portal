@@ -11,10 +11,11 @@ For production, use the WSGI entrypoint (wsgi.py) with a real server:
 import os
 
 from app import create_app
+from app.extensions import socketio
 
 app = create_app(os.getenv("FLASK_ENV", "development"))
 
 if __name__ == "__main__":
     debug = os.getenv("FLASK_DEBUG", "1") == "1"
-    app.run(host="0.0.0.0", port=int(os.getenv("PORT", 5000)), debug=debug)
+    socketio.run(app, host="0.0.0.0", port=int(os.getenv("PORT", 5000)), debug=debug, allow_unsafe_werkzeug=True)
 

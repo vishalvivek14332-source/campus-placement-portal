@@ -8,3 +8,9 @@ import { ENDPOINTS } from "../api/endpoints";
 export function getAdminStats() {
   return api.get(ENDPOINTS.ADMIN.STATS);
 }
+
+export function exportAdminData(recordType) {
+  return api.get(`/admin/export/${recordType}`, {
+    responseType: "blob",
+  });
+}

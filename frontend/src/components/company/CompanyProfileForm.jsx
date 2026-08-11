@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import * as companyService from "../../services/companyService";
+import { extractErrorMessage } from "../../utils/errorUtils";
 import CompanyLogoCard from "./CompanyLogoCard";
 import Card from "../ui/Card";
 import Input from "../ui/Input";
@@ -12,15 +13,6 @@ import Skeleton from "../ui/Skeleton";
 
 const URL_PATTERN = /^https?:\/\/.+\..+/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function extractErrorMessage(err, fallback) {
-  return (
-    err?.response?.data?.message ||
-    (typeof err?.response?.data?.error === "string" ? err.response.data.error : null) ||
-    err?.message ||
-    fallback
-  );
-}
 
 /**
  * CompanyProfileForm — loads the company's existing profile and lets

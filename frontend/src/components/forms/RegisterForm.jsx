@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import * as authService from "../../services/authService";
 import { ROLES } from "../../utils/constants";
 import { ROUTE_PATHS } from "../../utils/routePaths";
+import { extractErrorMessage } from "../../utils/errorUtils";
 import Input from "../ui/Input";
 import Button from "../ui/Button";
 import Alert from "../ui/Alert";
@@ -12,15 +13,6 @@ import Alert from "../ui/Alert";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const URL_PATTERN = /^https?:\/\/.+\..+/;
 const CURRENT_YEAR = new Date().getFullYear();
-
-function extractErrorMessage(err, fallback) {
-  return (
-    err?.response?.data?.message ||
-    (typeof err?.response?.data?.error === "string" ? err.response.data.error : null) ||
-    err?.message ||
-    fallback
-  );
-}
 
 /** Splits a single "Full Name" input into the first_name/last_name the backend expects. */
 function splitFullName(fullName) {

@@ -9,7 +9,7 @@ Usage:
 from flask import Flask, jsonify
 
 from app.config import config_by_name
-from app.extensions import db, migrate, jwt, cors, ma
+from app.extensions import db, migrate, jwt, cors, ma, socketio
 
 
 def create_app(config_name=None):
@@ -24,6 +24,7 @@ def create_app(config_name=None):
 
     _init_extensions(app)
     _import_models()
+    _import_socket_events()
     _register_blueprints(app)
     _register_error_handlers(app)
     _register_health_check(app)
@@ -35,6 +36,11 @@ def create_app(config_name=None):
             pass
 
     return app
+
+
+def _import_socket_events():
+    """Import socket events handlers."""
+    import app.socket_events  # noqa: F401
 
 
 def _import_models():
@@ -56,6 +62,7 @@ def _init_extensions(app):
         resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}},
         supports_credentials=True,
     )
+    socketio.init_app(app, cors_allowed_origins="*")
 
 
 def _register_blueprints(app):

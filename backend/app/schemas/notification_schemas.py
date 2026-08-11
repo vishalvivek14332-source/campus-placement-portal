@@ -40,7 +40,12 @@ _DEFAULT_SORT = "newest"
 
 
 def _strip_all(data: dict) -> dict:
-    return {k: v.strip() if isinstance(v, str) else v for k, v in data.items()}
+    if not isinstance(data, dict):
+        return data
+    return {
+        k: (v.strip() if v.strip() != "" else None) if isinstance(v, str) else v
+        for k, v in data.items()
+    }
 
 
 # ---------------------------------------------------------------------------

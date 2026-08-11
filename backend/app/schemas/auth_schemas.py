@@ -71,6 +71,7 @@ class StudentRegisterSchema(Schema):
     )
     phone = fields.Str(
         load_default=None,
+        allow_none=True,
         validate=validate.Regexp(_PHONE_RE, error="Invalid phone number format."),
     )
 
@@ -89,6 +90,7 @@ class StudentRegisterSchema(Schema):
     )
     specialization = fields.Str(
         load_default=None,
+        allow_none=True,
         validate=validate.Length(max=150),
     )
     batch_year = fields.Int(
@@ -97,15 +99,18 @@ class StudentRegisterSchema(Schema):
     )
     cgpa = fields.Decimal(
         load_default=None,
+        allow_none=True,
         places=2,
         validate=validate.Range(min=0, max=10),
     )
 
     @pre_load
     def strip_strings(self, data, **kwargs):
-        """Strip leading/trailing whitespace from all string fields."""
+        """Strip leading/trailing whitespace from string fields and map empty strings to None."""
+        if not isinstance(data, dict):
+            return data
         return {
-            k: v.strip() if isinstance(v, str) else v
+            k: (v.strip() if v.strip() != "" else None) if isinstance(v, str) else v
             for k, v in data.items()
         }
 
@@ -134,6 +139,7 @@ class CompanyRegisterSchema(Schema):
     )
     phone = fields.Str(
         load_default=None,
+        allow_none=True,
         validate=validate.Regexp(_PHONE_RE, error="Invalid phone number format."),
     )
 
@@ -144,28 +150,34 @@ class CompanyRegisterSchema(Schema):
     )
     industry = fields.Str(
         load_default=None,
+        allow_none=True,
         validate=validate.Length(max=150),
     )
-    website = fields.Url(load_default=None, schemes={"http", "https"})
-    description = fields.Str(load_default=None)
+    website = fields.Url(load_default=None, allow_none=True, schemes={"http", "https"})
+    description = fields.Str(load_default=None, allow_none=True)
     headquarters = fields.Str(
         load_default=None,
+        allow_none=True,
         validate=validate.Length(max=255),
     )
     hr_name = fields.Str(
         load_default=None,
+        allow_none=True,
         validate=validate.Length(max=150),
     )
-    hr_email = fields.Email(load_default=None)
+    hr_email = fields.Email(load_default=None, allow_none=True)
     hr_phone = fields.Str(
         load_default=None,
+        allow_none=True,
         validate=validate.Regexp(_PHONE_RE, error="Invalid HR phone number format."),
     )
 
     @pre_load
     def strip_strings(self, data, **kwargs):
+        if not isinstance(data, dict):
+            return data
         return {
-            k: v.strip() if isinstance(v, str) else v
+            k: (v.strip() if v.strip() != "" else None) if isinstance(v, str) else v
             for k, v in data.items()
         }
 

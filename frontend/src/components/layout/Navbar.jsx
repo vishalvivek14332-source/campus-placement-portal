@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
+import { useSocket } from "../../hooks/useSocket";
 import * as notificationService from "../../services/notificationService";
 import { ROUTE_PATHS } from "../../utils/routePaths";
 import Breadcrumbs from "./Breadcrumbs";
@@ -26,11 +27,8 @@ function pageTitleFor(pathname) {
  * indicator (linking to /notifications), the user's avatar/dropdown,
  * and a hamburger button that opens the mobile Sidebar drawer.
  *
- * NOTE: the unread count is fetched once on mount via
- * notificationService.listMyNotifications({ is_read: false, per_page: 1 }),
- * reading the paginated response's `total` — a lightweight reuse of
- * the existing notifications module, not a re-implementation of it.
- * Fetch failures are non-fatal — the badge just stays hidden.
+ * Live WebSockets: Subscribes via useSocket to update unread badge count
+ * in real-time when new_notification events fire.
  *
  * @param {{ onOpenMobileSidebar?: () => void }} props
  */
@@ -38,6 +36,11 @@ export default function Navbar({ onOpenMobileSidebar }) {
   const { user } = useAuth();
   const location = useLocation();
   const [unreadCount, setUnreadCount] = useState(0);
+
+  // Hook live WebSocket notification push
+  useSocket(user, () => {
+    setUnreadCount((prev) => prev + 1);
+  });
 
   useEffect(() => {
     let cancelled = false;

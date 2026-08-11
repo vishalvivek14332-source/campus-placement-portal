@@ -1,5 +1,8 @@
 import Card from "../ui/Card";
 import Badge from "../ui/Badge";
+import Button from "../ui/Button";
+import { downloadOfferLetter } from "../../services/applicationService";
+import { useState } from "react";
 
 const STATUS_VARIANTS = {
   applied: "secondary",
@@ -18,19 +21,38 @@ function formatStatusLabel(status) {
  * ApplicationDetailsCard — read-only display of job, student, company,
  * status, applied date, resume, and cover letter for one application.
  *
- * NOTE: field names (job, student, job.company, applied_at,
- * cover_letter, student.resume_url) mirror the Application model as
- * best known; adjust if the backend's actual application schema field
- * names differ.
+ * Includes dynamic Offer Letter PDF download trigger for selected candidates.
  *
  * @param {{ application: object }} props
  */
 export default function ApplicationDetailsCard({ application }) {
+  const [downloading, setDownloading] = useState(false);
+
   if (!application) return null;
 
   const job = application.job ?? {};
   const student = application.student ?? {};
   const company = job.company ?? {};
+
+  const handleDownloadOfferLetter = async () => {
+    try {
+      setDownloading(true);
+      const response = await downloadOfferLetter(application.id);
+      const blob = new Blob([response.data], { type: "application/pdf" });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `Offer_Letter_App_${application.id}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      alert("Failed to download offer letter. Please try again.");
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   return (
     <Card>
@@ -39,9 +61,25 @@ export default function ApplicationDetailsCard({ application }) {
           <h1 className="text-xl font-semibold text-gray-900">{job.title ?? `Job #${application.job_id}`}</h1>
           <p className="mt-1 text-sm text-gray-500">{company.name ?? "Company"}</p>
         </div>
-        <Badge variant={STATUS_VARIANTS[application.status] ?? "secondary"} className="shrink-0">
-          {formatStatusLabel(application.status)}
-        </Badge>
+        <div className="flex flex-col items-end gap-2">
+          <Badge variant={STATUS_VARIANTS[application.status] ?? "secondary"} className="shrink-0">
+            {formatStatusLabel(application.status)}
+          </Badge>
+          {String(application.status).toLowerCase() === "selected" && (
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={handleDownloadOfferLetter}
+              disabled={downloading}
+              className="mt-1 flex items-center gap-1 border-emerald-600 text-emerald-700 hover:bg-emerald-50"
+            >
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              {downloading ? "Generating..." : "Download Offer Letter (PDF)"}
+            </Button>
+          )}
+        </div>
       </div>
 
       <dl className="mt-5 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">

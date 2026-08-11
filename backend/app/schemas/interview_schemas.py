@@ -30,7 +30,10 @@ _STATUS_VALUES = [s.value for s in InterviewStatus]
 def _strip_all(data: dict) -> dict:
     if not isinstance(data, dict):
         return data
-    return {k: v.strip() if isinstance(v, str) else v for k, v in data.items()}
+    return {
+        k: (v.strip() if v.strip() != "" else None) if isinstance(v, str) else v
+        for k, v in data.items()
+    }
 
 
 def _parse_scheduled_at(data: dict) -> dict:

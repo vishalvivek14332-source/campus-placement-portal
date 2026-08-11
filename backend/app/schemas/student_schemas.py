@@ -25,6 +25,7 @@ from marshmallow import (
     ValidationError,
     pre_load,
     post_load,
+    EXCLUDE,
 )
 
 # ---------------------------------------------------------------------------
@@ -39,7 +40,12 @@ _GENDER_CHOICES = {"male", "female", "other", "prefer_not_to_say"}
 
 
 def _strip_all(data: dict) -> dict:
-    return {k: v.strip() if isinstance(v, str) else v for k, v in data.items()}
+    if not isinstance(data, dict):
+        return data
+    return {
+        k: (v.strip() if v.strip() != "" else None) if isinstance(v, str) else v
+        for k, v in data.items()
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -51,6 +57,8 @@ class StudentProfileUpdateSchema(Schema):
     Update top-level personal details on the student + user record.
     All fields are optional — only supplied fields are updated (PATCH semantics).
     """
+    class Meta:
+        unknown = EXCLUDE
 
     # User-level fields
     first_name = fields.Str(validate=validate.Length(min=1, max=100))
@@ -81,6 +89,17 @@ class StudentProfileUpdateSchema(Schema):
         allow_none=True,
         validate=validate.Regexp(_PINCODE_RE, error="Pincode must be a 6-digit number."),
     )
+
+    # Academic & Link fields (accepted on top-level profile update for single-form submission)
+    department     = fields.Str(allow_none=True, validate=validate.Length(max=150))
+    degree         = fields.Str(allow_none=True, validate=validate.Length(max=100))
+    specialization = fields.Str(allow_none=True, validate=validate.Length(max=150))
+    batch_year     = fields.Int(allow_none=True, validate=validate.Range(min=2000, max=2100))
+    cgpa           = fields.Decimal(allow_none=True, places=2, validate=validate.Range(min=0, max=10))
+    backlogs       = fields.Int(allow_none=True, validate=validate.Range(min=0, max=50))
+    github_url     = fields.Url(allow_none=True, schemes={"http", "https"})
+    linkedin_url   = fields.Url(allow_none=True, schemes={"http", "https"})
+    portfolio_url  = fields.Url(allow_none=True, schemes={"http", "https"})
 
     @pre_load
     def strip(self, data, **kwargs):

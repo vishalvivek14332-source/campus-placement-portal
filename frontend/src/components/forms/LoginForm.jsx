@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { ROLES } from "../../utils/constants";
 import { ROUTE_PATHS } from "../../utils/routePaths";
+import { extractErrorMessage } from "../../utils/errorUtils";
 import Input from "../ui/Input";
 import Button from "../ui/Button";
 import Alert from "../ui/Alert";
@@ -17,27 +18,13 @@ const ROLE_REDIRECTS = {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function extractErrorMessage(err, fallback) {
-  return (
-    err?.response?.data?.message ||
-    (typeof err?.response?.data?.error === "string" ? err.response.data.error : null) ||
-    err?.message ||
-    fallback
-  );
-}
-
 /**
  * LoginForm — email/password login for all three roles.
- *
- * Tries the standard student/company login endpoint first; if that
- * rejects the credentials, falls back to the admin login endpoint with
- * the same credentials, so a single form can serve every role without
- * asking the user which portal they belong to.
- *
+ * Single unified login endpoint handles student, company, and admin users.
  * On success, redirects based on the returned user's role.
  */
 export default function LoginForm() {
-  const { login, loginAdmin } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState(null);
 
@@ -51,22 +38,15 @@ export default function LoginForm() {
     setServerError(null);
     const credentials = { email: formData.email, password: formData.password };
 
-    let payload;
     try {
-      payload = await login(credentials);
-    } catch (studentOrCompanyError) {
-      try {
-        payload = await loginAdmin(credentials);
-      } catch (adminError) {
-        setServerError(
-          extractErrorMessage(adminError, "Invalid email or password. Please try again.")
-        );
-        return;
-      }
+      const payload = await login(credentials);
+      const role = payload?.user?.role;
+      navigate(ROLE_REDIRECTS[role] ?? ROUTE_PATHS.HOME, { replace: true });
+    } catch (err) {
+      setServerError(
+        extractErrorMessage(err, "Invalid email or password. Please try again.")
+      );
     }
-
-    const role = payload?.user?.role;
-    navigate(ROLE_REDIRECTS[role] ?? ROUTE_PATHS.HOME, { replace: true });
   };
 
   return (

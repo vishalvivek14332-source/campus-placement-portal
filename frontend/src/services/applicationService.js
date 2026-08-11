@@ -33,3 +33,9 @@ export function updateApplicationStatus(applicationId, payload) {
 export function withdrawApplication(applicationId) {
   return api.delete(ENDPOINTS.APPLICATIONS.byId(applicationId));
 }
+
+export function downloadOfferLetter(applicationId) {
+  return api.get(`${ENDPOINTS.APPLICATIONS.byId(applicationId)}/offer-letter`, {
+    responseType: "blob",
+  });
+}
