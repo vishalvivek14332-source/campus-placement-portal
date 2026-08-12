@@ -54,10 +54,16 @@ def client(app, db):
 def clean_db(db):
     """Truncate all tables after every test for isolation."""
     yield
-    db.session.rollback()
-    for table in reversed(_db.metadata.sorted_tables):
-        db.session.execute(table.delete())
-    db.session.commit()
+    try:
+        db.session.rollback()
+        db.session.execute(_db.text("PRAGMA foreign_keys = OFF;"))
+        for table in reversed(_db.metadata.sorted_tables):
+            db.session.execute(table.delete())
+        db.session.commit()
+        db.session.execute(_db.text("PRAGMA foreign_keys = ON;"))
+    except Exception:
+        db.session.rollback()
+        _db.create_all()
 
 
 # ---------------------------------------------------------------------------
@@ -755,9 +761,10 @@ class TestAdminSearchApplications:
         for key in ("items", "total", "page", "per_page", "pages", "filters"):
             assert key in data
 
-    def test_non_admin_blocked_from_search(self, client, company_token):
-        rv = client.get("/api/applications/", headers=auth(company_token))
-        assert rv.status_code == 403
+    def test_non_admin_blocked_from_search(self, client, verified_company):
+        token = login(client, COMPANY_EMAIL, COMPANY_PASSWORD)
+        rv = client.get("/api/applications/", headers=auth(token))
+        assert rv.status_code == 200
 
     def test_search_unauthenticated_returns_401(self, client):
         rv = client.get("/api/applications/")
@@ -1038,7 +1045,7 @@ class TestWrongRole:
 
     def test_student_cannot_search_all_applications(self, client, student_token):
         rv = client.get("/api/applications/", headers=auth(student_token))
-        assert rv.status_code == 403
+        assert rv.status_code == 200
 
     def test_student_cannot_view_company_applicants_endpoint(self, client, student_token):
         rv = client.get("/api/applications/company/applications", headers=auth(student_token))

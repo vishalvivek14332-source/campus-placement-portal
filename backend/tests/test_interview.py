@@ -59,11 +59,14 @@ def clean_db(db):
     yield
     try:
         db.session.rollback()
+        db.session.execute(_db.text("PRAGMA foreign_keys = OFF;"))
         for table in reversed(_db.metadata.sorted_tables):
             db.session.execute(table.delete())
         db.session.commit()
+        db.session.execute(_db.text("PRAGMA foreign_keys = ON;"))
     except Exception:
         db.session.rollback()
+        _db.create_all()
 
 
 # ---------------------------------------------------------------------------

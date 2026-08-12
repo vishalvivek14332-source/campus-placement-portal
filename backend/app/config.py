@@ -90,14 +90,20 @@ class DevelopmentConfig(BaseConfig):
     SQLALCHEMY_ECHO = _bool(os.getenv("SQLALCHEMY_ECHO"), default=False)
 
 
+from sqlalchemy.pool import StaticPool
+
 class TestingConfig(BaseConfig):
     DEBUG = True
     TESTING = True
-    # Isolated in-memory-ish DB for tests; override DATABASE_URL in CI if needed
+    # Isolated in-memory DB for tests using StaticPool so connection remains open across tests
     SQLALCHEMY_DATABASE_URI = os.getenv(
         "TEST_DATABASE_URL",
-        "sqlite:///:memory:",
+        "sqlite://",
     )
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "connect_args": {"check_same_thread": False},
+        "poolclass": StaticPool,
+    }
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=5)
 
 
