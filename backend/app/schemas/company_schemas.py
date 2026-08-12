@@ -17,6 +17,7 @@ from marshmallow import (
     validates,
     ValidationError,
     pre_load,
+    EXCLUDE,
 )
 
 # ---------------------------------------------------------------------------
@@ -51,6 +52,9 @@ class CompanyProfileUpdateSchema(Schema):
     All fields are optional (PATCH semantics — only sent fields updated).
     """
 
+    class Meta:
+        unknown = EXCLUDE
+
     # Identity
     name         = fields.Str(validate=validate.Length(min=2, max=255))
     legal_name   = fields.Str(allow_none=True, validate=validate.Length(max=255))
@@ -58,6 +62,14 @@ class CompanyProfileUpdateSchema(Schema):
     description  = fields.Str(allow_none=True, validate=validate.Length(max=3000))
     industry     = fields.Str(allow_none=True, validate=validate.Length(max=150))
     linkedin_url = fields.Url(allow_none=True, schemes=_URL_SCHEMES)
+
+    # Contact fields (accepted on top-level profile update for single-form submission)
+    contact_email = fields.Email(allow_none=True)
+    contact_phone = fields.Str(allow_none=True, validate=validate.Regexp(_PHONE_RE, error="Invalid phone number."))
+    hr_name       = fields.Str(allow_none=True, validate=validate.Length(max=150))
+    hr_email      = fields.Email(allow_none=True)
+    hr_phone      = fields.Str(allow_none=True, validate=validate.Regexp(_PHONE_RE, error="Invalid HR phone number."))
+    phone         = fields.Str(allow_none=True, validate=validate.Regexp(_PHONE_RE, error="Invalid phone number."))
 
     # Metadata
     company_size = fields.Str(
@@ -167,6 +179,9 @@ class CompanyStatusUpdateSchema(Schema):
 class CompanyListQuerySchema(Schema):
     """Query-string parameters for the admin company list endpoint."""
 
+    class Meta:
+        unknown = EXCLUDE
+
     page        = fields.Int(load_default=1,  validate=validate.Range(min=1))
     per_page    = fields.Int(load_default=20, validate=validate.Range(min=1, max=100))
     industry    = fields.Str(load_default=None)
@@ -175,3 +190,6 @@ class CompanyListQuerySchema(Schema):
     search      = fields.Str(load_default=None, validate=validate.Length(max=100))
     city        = fields.Str(load_default=None)
     country     = fields.Str(load_default=None)
+    sort_by     = fields.Str(load_default=None)
+    sort_order  = fields.Str(load_default=None)
+

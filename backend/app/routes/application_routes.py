@@ -226,15 +226,22 @@ def update_status_route(application_id: int):
 
 @application_bp.get("/")
 @jwt_required()
-@admin_required
 def search_applications_route():
-    """List or search applications across the platform (admin only)."""
+    """List or search applications based on user role (student, company, or admin)."""
     params, err = _load_args(_search_schema)
     if err:
         return err
 
+    role = _role()
     try:
-        result = search_applications(**params)
+        if role == "student":
+            result = get_student_applications(_uid(), **params)
+        elif role == "company":
+            result = get_company_applicants(_uid(), **params)
+        elif role == "admin":
+            result = search_applications(**params)
+        else:
+            return forbidden("Invalid role.")
     except Exception as exc:
         return _handle_service_error(exc)
 

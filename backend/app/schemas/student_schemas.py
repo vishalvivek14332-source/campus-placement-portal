@@ -296,6 +296,9 @@ class StudentPortfolioUpdateSchema(Schema):
 class StudentListQuerySchema(Schema):
     """Query-string parameters for the admin student list endpoint."""
 
+    class Meta:
+        unknown = EXCLUDE
+
     page        = fields.Int(load_default=1,  validate=validate.Range(min=1))
     per_page    = fields.Int(load_default=20, validate=validate.Range(min=1, max=100))
     department  = fields.Str(load_default=None)
@@ -304,6 +307,9 @@ class StudentListQuerySchema(Schema):
     is_placed   = fields.Bool(load_default=None)
     is_eligible = fields.Bool(load_default=None)
     search      = fields.Str(load_default=None, validate=validate.Length(max=100))
+    sort_by     = fields.Str(load_default=None)
+    sort_order  = fields.Str(load_default=None)
+
 
 
 # ---------------------------------------------------------------------------

@@ -265,7 +265,13 @@ class CreateJobSchema(Schema):
     # ---- Pre-load ----
     @pre_load
     def strip_strings(self, data, **kwargs):
-        return _strip_all(data)
+        data = _strip_all(data)
+        if isinstance(data, dict):
+            if "salary_min" in data and "ctc_min" not in data:
+                data["ctc_min"] = data.pop("salary_min")
+            if "salary_max" in data and "ctc_max" not in data:
+                data["ctc_max"] = data.pop("salary_max")
+        return data
 
     # ---- Post-load: deduplicate lists ----
     @post_load
@@ -475,6 +481,16 @@ class UpdateJobSchema(Schema):
                         seen.add(key)
                         unique.append(item)
                 data[field] = unique
+        return data
+
+    @pre_load
+    def strip_strings(self, data, **kwargs):
+        data = _strip_all(data)
+        if isinstance(data, dict):
+            if "salary_min" in data and "ctc_min" not in data:
+                data["ctc_min"] = data.pop("salary_min")
+            if "salary_max" in data and "ctc_max" not in data:
+                data["ctc_max"] = data.pop("salary_max")
         return data
 
     @validates("title")

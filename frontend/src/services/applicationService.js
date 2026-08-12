@@ -6,7 +6,7 @@ import { ENDPOINTS } from "../api/endpoints";
  */
 
 export function listMyApplications(params = {}) {
-  return api.get(ENDPOINTS.APPLICATIONS.BASE, { params });
+  return api.get(ENDPOINTS.APPLICATIONS.STUDENT, { params });
 }
 
 export function searchApplications(params = {}) {
