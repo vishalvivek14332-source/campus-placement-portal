@@ -164,14 +164,14 @@ Automated Playwright browser tests verified all Student, Company, and Admin user
 
 ## Status & Completed Modules
 
-- [x] ✅ **User Authentication & Authorization** (Student / Company / Admin roles via JWT & RBAC guards)
-- [x] ✅ **Student Profile & Resume Management** (PDF/DOCX upload & verification)
-- [x] ✅ **Company Profile & Job Posting Workflows** (Admin verification queue & eligibility engine)
-- [x] ✅ **Job Application & Status Tracking Engine** (Strict state machine transitions)
-- [x] ✅ **Interview Scheduling & Notification Management** (Multi-round scheduling & Socket.IO real-time alerts)
-- [x] ✅ **Admin Oversight & Analytics Dashboards** (Platform metrics & streaming CSV data exports)
-- [x] ✅ **Dynamic PDF Offer Letters** (ReportLab document generator)
-- [x] ✅ **Automated Testing Suite** (399/399 Pytest backend tests & Playwright E2E browser tests)
+- [x]  **User Authentication & Authorization** (Student / Company / Admin roles via JWT & RBAC guards)
+- [x]  **Student Profile & Resume Management** (PDF/DOCX upload & verification)
+- [x]  **Company Profile & Job Posting Workflows** (Admin verification queue & eligibility engine)
+- [x]  **Job Application & Status Tracking Engine** (Strict state machine transitions)
+- [x]  **Interview Scheduling & Notification Management** (Multi-round scheduling & Socket.IO real-time alerts)
+- [x]  **Admin Oversight & Analytics Dashboards** (Platform metrics & streaming CSV data exports)
+- [x]  **Dynamic PDF Offer Letters** (ReportLab document generator)
+- [x]  **Automated Testing Suite** (399/399 Pytest backend tests & Playwright E2E browser tests)
 
 ## License
 
