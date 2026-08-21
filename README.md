@@ -91,7 +91,7 @@ campus-placement-portal/
 
 ## Prerequisites
 
-- Python 3.10+
+- Python 3.10
 - Node.js 18+ and npm
 - MySQL 8.x running locally or accessible remotely (or SQLite for local dev/testing)
 
