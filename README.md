@@ -91,7 +91,7 @@ campus-placement-portal/
 
 ## Prerequisites
 
-- Python 3.10
+- Python 3.10+
 - Node.js 18+ and npm
 - MySQL 8.x running locally or accessible remotely (or SQLite for local dev/testing)
 
@@ -158,9 +158,6 @@ cd frontend
 npm run build
 ```
 *Result*: **Clean production build** via Vite in 29.55s with 0 warnings or compilation errors.
-
-### Playwright E2E Browser Testing
-Automated Playwright browser tests verified all Student, Company, and Admin user flows with **0 browser console errors** and **0 failed network requests**.
 
 ## Status & Completed Modules
 
