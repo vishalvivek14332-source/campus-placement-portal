@@ -22,7 +22,7 @@ A comprehensive full-stack web application designed for managing end-to-end camp
 
 | Layer     | Technology                                                        |
 |-----------|--------------------------------------------------------------------|
-| Frontend  | React.js (Vite), Tailwind CSS, React Router, Socket.IO Client, Axios, React Hook Form, Zod |
+| Frontend  | React.js , Tailwind CSS, React Router, Socket.IO Client, Axios, React Hook Form, Zod |
 | Backend   | Flask, Flask-SocketIO, ReportLab, Flask-SQLAlchemy, Flask-JWT-Extended, Flask-CORS, Flask-Migrate, Marshmallow |
 | Database  | MySQL 8.x / SQLite                               |
 | Quality   | Pytest (Backend 399/399 100% Pass), Playwright (E2E Browser Verification) |
