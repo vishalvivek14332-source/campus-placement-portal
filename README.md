@@ -5,7 +5,7 @@ A comprehensive full-stack web application designed for managing end-to-end camp
 ## Documentation & Guides
 
 - 📘 **[CAMPUS_PLACEMENT_PORTAL_WORKING_GUIDE.md](./CAMPUS_PLACEMENT_PORTAL_WORKING_GUIDE.md)** — Complete working guide covering system architecture, user workflows, database schema, RBAC, presentation scripts, and troubleshooting.
-- 📊 **[PROJECT_ANALYSIS_REPORT.md](./PROJECT_ANALYSIS_REPORT.md)** — Technical analysis, system architecture, database , quality metrics, and audit report.
+- 📊 **[PROJECT_ANALYSIS_REPORT.md](./PROJECT_ANALYSIS_REPORT.md)** — Technical analysis, system architecture, database , quality metrics.
 
 ## Key Features
 
